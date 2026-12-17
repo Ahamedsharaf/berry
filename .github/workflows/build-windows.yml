@@ -1,0 +1,64 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [master, main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Unit and integration tests
+        run: npx vitest run --reporter=verbose
+      - name: Scale benchmark (10k notes, 5k tasks, 1k meetings, 10k records)
+        run: node scripts/benchmark.mjs benchmark-results-windows.json
+      - run: npm run build
+      - name: Package NSIS installer + portable ZIP (x64)
+        run: npx electron-builder --win nsis zip --x64 --publish never
+        env:
+          # Optional code signing: add these repository secrets to sign the binaries.
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+      - name: Native smoke launch
+        shell: pwsh
+        run: |
+          $env:ORSEN_USER_DATA = "$env:RUNNER_TEMP\of-smoke"; $env:ORSEN_NO_EXIT_BACKUP = '1'
+          $p = Start-Process -FilePath "release-build\win-unpacked\Orsen Folio.exe" -PassThru
+          Start-Sleep -Seconds 20
+          if ($p.HasExited) { throw "App exited early with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+      - name: Silent install / uninstall check
+        shell: pwsh
+        run: |
+          $v = node -p "require('./package.json').version"
+          Start-Process "release-build\Orsen-Folio-Setup-$v-x64.exe" -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\Orsen Folio\Orsen Folio.exe"
+          if (-not (Test-Path $exe)) { throw 'Installed exe missing' }
+          Start-Process "$env:LOCALAPPDATA\Programs\Orsen Folio\Uninstall Orsen Folio.exe" -ArgumentList '/S' -Wait
+          Start-Sleep -Seconds 10
+          if (Test-Path $exe) { throw 'Uninstall left the exe behind' }
+      - name: Checksums
+        shell: pwsh
+        run: Get-ChildItem release-build -File | Where-Object { $_.Extension -in '.exe', '.zip' } | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content release-build\SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orsen-folio-windows-x64
+          path: |
+            release-build/*.exe
+            release-build/*.zip
+            release-build/SHA256SUMS.txt
+            benchmark-results-windows.json

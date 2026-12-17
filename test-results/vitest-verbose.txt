@@ -1,0 +1,75 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /workspace/orsen-folio
+
+ ✓ tests/databases.test.ts > formula engine > arithmetic, precedence, functions, props
+ ✓ tests/databases.test.ts > formula engine > rejects code injection and unknown identifiers
+ ✓ tests/misc.test.ts > auto icons > Finance 2026 -> Wallet
+ ✓ tests/misc.test.ts > auto icons > University notes -> GraduationCap
+ ✓ tests/misc.test.ts > auto icons > Software Development -> Code
+ ✓ tests/misc.test.ts > auto icons > Travel to Japan -> Plane
+ ✓ tests/misc.test.ts > auto icons > Documents -> FileText
+ ✓ tests/misc.test.ts > auto icons > Meeting notes -> Mic
+ ✓ tests/misc.test.ts > auto icons > Personal -> User
+ ✓ tests/misc.test.ts > auto icons > Business plan -> Briefcase
+ ✓ tests/misc.test.ts > auto icons > Ideas -> Lightbulb
+ ✓ tests/misc.test.ts > auto icons > Passwords -> KeyRound
+ ✓ tests/misc.test.ts > auto icons > Photography -> Camera
+ ✓ tests/misc.test.ts > auto icons > Shopping list -> ShoppingBag
+ ✓ tests/misc.test.ts > auto icons > Health -> Heart
+ ✓ tests/misc.test.ts > auto icons > Research -> Microscope
+ ✓ tests/misc.test.ts > auto icons > Marketing -> Megaphone
+ ✓ tests/misc.test.ts > auto icons > Design system -> PenTool
+ ✓ tests/misc.test.ts > auto icons > Family -> Users
+ ✓ tests/misc.test.ts > auto icons > Calendar -> CalendarDays
+ ✓ tests/misc.test.ts > auto icons > Projects -> Layers
+ ✓ tests/misc.test.ts > auto icons > no suggestion for neutral titles; manual never overwritten
+ ✓ tests/misc.test.ts > settings > persists across restarts and ignores invalid types/unknown keys
+ ✓ tests/misc.test.ts > settings > AI is disabled by default
+ ✓ tests/misc.test.ts > AI providers > disabled => throws and performs zero network calls
+ ✓ tests/misc.test.ts > AI providers > builds provider-specific requests and parses responses
+ ✓ tests/misc.test.ts > markdown import/export > round-trips headings, lists, task lists, code, tables
+ ✓ tests/databases.test.ts > databases > rows with formulas, relations, rollups, unique id; views filter & sort
+ ✓ tests/databases.test.ts > databases > CSV import/export round trip with quoting and formula-injection guard
+ ✓ tests/storage.test.ts > storage > creates schema at latest version and passes integrity check
+ ✓ tests/storage.test.ts > storage > persists to disk atomically and reloads
+ ✓ tests/storage.test.ts > storage > falls back to previous generation when primary file is corrupted
+ ✓ tests/storage.test.ts > storage > rolls back failed transactions
+ ✓ tests/storage.test.ts > storage > takes a pre-migration backup when upgrading an older schema
+ ✓ tests/storage.test.ts > storage > atomicWrite leaves no temp files
+ ✓ tests/misc.test.ts > files > import vs link, SHA-256 duplicate detection, broken link finder, storage breakdown
+ ✓ tests/misc.test.ts > password strength > scores
+ ✓ tests/notes-search.test.ts > pages and search > CRUD, auto icon, manual icon preserved
+ ✓ tests/notes-search.test.ts > pages and search > FTS5 search finds pages, ranks title matches, highlights snippets, supports prefix and Unicode (Tamil/Sinhala)
+ ✓ tests/notes-search.test.ts > pages and search > trash removes from search; restore re-indexes; purge deletes children
+ ✓ tests/notes-search.test.ts > pages and search > versions, backlinks and cycle protection
+ ✓ tests/notes-search.test.ts > pages and search > fts query escapes operators safely
+ ✓ tests/notes-search.test.ts > pages and search > templates: 28 built-ins, apply creates page and linked database
+ ✓ tests/tasks-calendar.test.ts > tasks > quick add parses date, priority and tags
+ ✓ tests/tasks-calendar.test.ts > tasks > completing a recurring task spawns the next occurrence
+ ✓ tests/tasks-calendar.test.ts > tasks > views: today, overdue, upcoming, completed, inbox; dependencies block
+ ✓ tests/tasks-calendar.test.ts > tasks > meeting action items link to tasks
+ ✓ tests/tasks-calendar.test.ts > recurrence & dates > monthly clamps to end of month
+ ✓ tests/tasks-calendar.test.ts > recurrence & dates > weekly by weekday and count
+ ✓ tests/tasks-calendar.test.ts > recurrence & dates > natural language dates
+ ✓ tests/tasks-calendar.test.ts > calendar & ICS > ICS round trip with escaping, all-day and RRULE
+ ✓ tests/tasks-calendar.test.ts > calendar & ICS > import dedupes by UID and range expands recurring events
+ ✓ tests/tasks-calendar.test.ts > calendar & ICS > reminders: due, snooze, dismiss
+ ✓ tests/backup.test.ts > backup & restore > creates verifiable snapshot, previews, restores into separate workspace
+ ✓ tests/backup.test.ts > backup & restore > detects tampering and corruption
+ ✓ tests/backup.test.ts > backup & restore > encrypted backups require the password and hide content
+ ✓ tests/search-index.test.ts > search index rowid map > updates replace (not duplicate) index rows and unindex removes them
+ ✓ tests/search-index.test.ts > search index rowid map > subtask counts stay correct with the parent index
+ ✓ tests/vault.test.ts > vault > setup, unlock with correct password only, lock wipes access 359ms
+ ✓ tests/vault.test.ts > vault > stores only ciphertext on disk (no plaintext titles, fields or attachment bytes)
+ ✓ tests/vault.test.ts > vault > recovery key resets password; old password stops working; change password works 347ms
+ ✓ tests/vault.test.ts > vault > tampered ciphertext is rejected (GCM authentication); nonces are unique
+ ✓ tests/vault.test.ts > vault > vault content never reaches the workspace search index
+ ✓ tests/vault.test.ts > vault > versions, expiring soon and delete removes encrypted blobs
+ ✓ tests/backup.test.ts > backup & restore > restore refuses non-empty target and retention prunes old backups 2266ms
+
+ Test Files  8 passed (8)
+      Tests  65 passed (65)
+   Start at  11:12:07
+   Duration  3.26s (transform 479ms, setup 0ms, collect 1.56s, tests 5.17s, environment 1ms, prepare 618ms)
+

@@ -1,0 +1,42 @@
+{
+  "created": "2026-12-17T17:43:48.128Z",
+  "electron": "33.4.11",
+  "screenshots": [
+    "00-onboarding-1-light-1440x900.png",
+    "00-onboarding-2-light-1440x900.png",
+    "01-home-light-1440x900.png",
+    "02-notes-light-1440x900.png",
+    "03-page-editor-light-1440x900.png",
+    "04-page-code-light-1440x900.png",
+    "05-slash-menu-light-1440x900.png",
+    "06-command-palette-light-1440x900.png",
+    "07-meetings-light-1440x900.png",
+    "08-meeting-light-1440x900.png",
+    "09-tasks-list-light-1440x900.png",
+    "10-tasks-board-light-1440x900.png",
+    "11-calendar-month-light-1440x900.png",
+    "12-calendar-week-light-1440x900.png",
+    "13-vault-locked-light-1440x900.png",
+    "14-vault-unlocked-light-1440x900.png",
+    "15-database-table-light-1440x900.png",
+    "16-database-board-light-1440x900.png",
+    "17-canvas-light-1440x900.png",
+    "18-files-light-1440x900.png",
+    "19-templates-light-1440x900.png",
+    "20-settings-appearance-light-1440x900.png",
+    "21-settings-backup-light-1440x900.png",
+    "22-settings-ai-light-1440x900.png",
+    "23-trash-light-1440x900.png",
+    "24-quick-capture-light-1440x900.png",
+    "25-databases-light-1440x900.png"
+  ],
+  "sizes": [
+    [
+      1440,
+      900
+    ]
+  ],
+  "themes": [
+    "light"
+  ]
+}

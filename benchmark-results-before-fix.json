@@ -1,0 +1,25 @@
+{
+  "note": "First measured run (2026-12-17 10:46 UTC-7) before the search_ref/idx_tasks_parent fix; same script, same machine.",
+  "timingsMs": {
+    "insertNotes": 18142.42,
+    "insertTasks": 16874.55,
+    "insertMeetings": 3954.92,
+    "insertRecords": 51474.22,
+    "rebuildFtsIndex": 85048.16,
+    "atomicSaveToDisk": 163.62,
+    "backupPlain": 1583.03,
+    "backupEncrypted": 2181.75,
+    "verifyBackup": 432.32,
+    "coldOpenDb": 191.56,
+    "integrityCheck": 177.13
+  },
+  "search": {
+    "p50Ms": 13.35,
+    "p95Ms": 16.97
+  },
+  "listTasksP50Ms": {
+    "today": 2404.1,
+    "upcoming": 2433.84,
+    "project": 2404.85
+  }
+}

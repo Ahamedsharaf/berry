@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Orsen Folio 1.0.0 — User Guide</title><style>
+@page { size: A4; }
+body { font-family: 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; color: #1d1e20; font-size: 10.5pt; line-height: 1.55; }
+h1 { font-size: 26pt; font-weight: 600; letter-spacing: -.01em; margin: 0 0 4px; } h2 { font-size: 16pt; font-weight: 600; margin: 26px 0 6px; page-break-after: avoid; border-top: 1px solid #e6e6e3; padding-top: 14px; }
+h3 { font-size: 11.5pt; margin: 14px 0 4px; } p, li { margin: 4px 0; } .sub { color: #6b6e75; font-size: 12pt; margin-bottom: 18px; }
+figure { margin: 10px 0 14px; page-break-inside: avoid; } img { width: 100%; border: 1px solid #e2e2df; border-radius: 6px; } figcaption { font-size: 8.5pt; color: #7a7d84; margin-top: 4px; }
+kbd { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 8.5pt; border: 1px solid #d8d8d4; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #f7f7f5; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; } td, th { border-bottom: 1px solid #ececea; padding: 5px 6px; text-align: left; vertical-align: top; } th { font-weight: 600; color: #555; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; } .mark { width: 64px; height: 64px; border-radius: 14px; background: #2F6FEB; color: #fff; font-size: 34px; font-weight: 700; display: grid; place-items: center; margin-bottom: 22px; }
+.note { background: #f6f5f1; border-left: 3px solid #b7791f; padding: 8px 12px; margin: 10px 0; font-size: 9.5pt; } .toc li { margin: 2px 0; }
+</style></head><body>
+<section class="cover"><img src="../../assets/brand/png/icon-256.png" style="width:72px;height:72px;border:0;margin-bottom:22px"><h1>Orsen Folio</h1><div class="sub">Your work. Your memories. Your private world.</div>
+<p><b>User Guide</b> · Version 1.0.0 · Orsen Labs · December 2026</p><p style="color:#6b6e75;max-width:120mm">Screenshots in this guide were captured automatically from the real application (Electron build, visual-audit pass 2, 1440×900).</p></section>
+<h2>Contents</h2><ol class="toc"><li>Installing and first launch</li><li>The workspace at a glance</li><li>Notes and the editor</li><li>Search and the command palette</li><li>Meetings and recordings</li><li>Tasks and projects</li><li>Calendar and reminders</li><li>Databases</li><li>Secure Vault</li><li>Files, Canvas and Templates</li><li>Backup and restore</li><li>Settings, AI and privacy</li><li>Keyboard shortcuts</li><li>Troubleshooting</li></ol>
+<h2>1. Installing and first launch</h2>
+<p>Run <b>Orsen-Folio-Setup-1.0.0-x64.exe</b>. The installer is per-user (no administrator rights required), lets you choose the folder, and creates Start menu and desktop shortcuts. A portable ZIP is also available: unzip it anywhere and run <b>Orsen Folio.exe</b>.</p>
+<div class="note">Version 1.0.0 is not code-signed. Windows SmartScreen may show “Windows protected your PC”. Choose <b>More info → Run anyway</b> only if you downloaded the file from a source you trust and its SHA-256 matches <b>SHA256SUMS.txt</b>.</div>
+<p>On first launch a short welcome asks you to pick an appearance (Light, Dark or Follow System). You can skip it; everything can be changed later in Settings.</p>
+<figure><img src="../../visual-audit/pass-2/00-onboarding-1-light-1440x900.png"><figcaption>Welcome screen on a fresh install.</figcaption></figure>
+<h2>2. The workspace at a glance</h2>
+<p>The left sidebar holds your workspace switcher, Search, New, the main sections (Home, Notes, Meetings, Tasks, Calendar, Vault), Favorites, your page tree, Projects and Collections. The right panel shows properties, outline, backlinks and comments for the open item; toggle it from the top-right button.</p>
+<figure><img src="../../visual-audit/pass-2/01-home-light-1440x900.png"><figcaption>Home: today’s tasks and events, upcoming meetings, recent work and a quick-capture line that understands phrases like “Call Sam tomorrow 3pm”.</figcaption></figure>
+<h2>3. Notes and the editor</h2>
+<p>Create a page with <kbd>Ctrl</kbd>+<kbd>N</kbd> or <b>New</b>. Type <kbd>/</kbd> for blocks: headings, lists, checklists, toggles, quotes, callouts, tables, code (with syntax highlighting), math (KaTeX), images, dividers and page links. Type <kbd>@</kbd> to link another page; links appear as backlinks on the target. Pages nest by dragging in the sidebar. Every save keeps a version you can restore from the right panel. Orsen Folio picks an icon automatically from the title (a graduation cap for lecture notes, a wallet for budgets) until you choose one yourself.</p>
+<figure><img src="../../visual-audit/pass-2/03-page-editor-light-1440x900.png"><figcaption>A note with checklist, callout and table; properties in the right panel.</figcaption></figure>
+<figure><img src="../../visual-audit/pass-2/05-slash-menu-light-1440x900.png"><figcaption>The slash menu inserts any block type.</figcaption></figure>
+<h2>4. Search and the command palette</h2>
+<p>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search everything — pages, meetings, tasks, events, databases, records and files — with prefix matching and Tamil/Sinhala text support. Filter with the chips or <kbd>Tab</kbd>. The palette also runs commands (“New task”, “Lock vault”, “Back up now”). Vault items are never in the global index.</p>
+<figure><img src="../../visual-audit/pass-2/06-command-palette-light-1440x900.png"><figcaption>Command palette searching for “trip”.</figcaption></figure>
+<h2>5. Meetings and recordings</h2>
+<p>Start a meeting now or schedule one. Each meeting has participants, agenda, notes, action items (which become tasks), decisions and follow-ups. Recording is optional and always started by you: choose a microphone in Settings → Audio, optionally include system audio, pause and resume, and add timestamp marks. A red indicator stays visible while recording. Audio is stored only on this computer; if the app closes unexpectedly, the next launch offers to recover the partial recording.</p>
+<figure><img src="../../visual-audit/pass-2/08-meeting-light-1440x900.png"><figcaption>A meeting with a saved recording, agenda, notes and action items.</figcaption></figure>
+<div class="note">Automatic transcription is not included in 1.0.0. Always tell participants before recording and follow local laws on consent.</div>
+<h2>6. Tasks and projects</h2>
+<p>Add tasks in plain language — “Submit report friday 4pm #work !2” sets the due date, tag and priority. Views: Inbox, Today, Upcoming, Overdue, All and Completed, as a list, board, calendar or timeline. Tasks support subtasks, checklists, dependencies, reminders and repeating schedules. Projects group tasks and show progress.</p>
+<figure><img src="../../visual-audit/pass-2/09-tasks-list-light-1440x900.png"><figcaption>All tasks in list layout.</figcaption></figure><figure><img src="../../visual-audit/pass-2/10-tasks-board-light-1440x900.png"><figcaption>A project as a board.</figcaption></figure>
+<h2>7. Calendar and reminders</h2>
+<p>Day, Week, Month and Agenda views show events, task due dates and meetings together. Drag items to reschedule; double-click a day to add an event. Events can repeat (daily, weekly on chosen days, monthly, yearly). Import and export standard .ics files. Reminders appear as Windows notifications and can be snoozed.</p>
+<figure><img src="../../visual-audit/pass-2/11-calendar-month-light-1440x900.png"><figcaption>Month view.</figcaption></figure>
+<h2>8. Databases</h2>
+<p>Databases are structured collections with typed properties: text, number, select, status, date, checkbox, URL, relation, formula and auto-incrementing IDs. Switch between Table, Board, Calendar, Gallery and Timeline views; filter, sort and group. Import from and export to CSV.</p>
+<figure><img src="../../visual-audit/pass-2/15-database-table-light-1440x900.png"><figcaption>A reading list as a table with a formula column.</figcaption></figure>
+<h2>9. Secure Vault</h2>
+<p>The Vault keeps identity documents, passports, certificates, licences, insurance and other sensitive records in a separate encrypted store. Set a master password on first use; Orsen Folio then shows a <b>recovery key</b> — write it down and keep it offline. Items can hold fields (secret fields are masked), notes, expiry dates with renewal reminders, and encrypted file attachments.</p>
+<p>The vault locks automatically after the idle time you choose (default 5 minutes), when Windows locks, or with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>. Copied secrets are cleared from the clipboard after 20 seconds by default.</p>
+<figure><img src="../../visual-audit/pass-2/13-vault-locked-light-1440x900.png"><figcaption>The locked vault.</figcaption></figure><figure><img src="../../visual-audit/pass-2/14-vault-unlocked-light-1440x900.png"><figcaption>Unlocked vault with categories, expiry notice and the detail panel.</figcaption></figure>
+<div class="note">If you lose both the master password and the recovery key, the vault cannot be opened by anyone — including Orsen Labs. Windows Hello sign-in is not available in 1.0.0.</div>
+<h2>10. Files, Canvas and Templates</h2>
+<p><b>Files</b> imports documents and images into the workspace (or links them in place), with previews, tags, type filters and duplicate detection. <b>Canvas</b> is an infinite board for sticky notes, shapes, text and connectors. <b>Templates</b> offers 28 built-in starting points (meeting minutes, lecture notes, project tracker, budget, habit tracker…); duplicate any to make your own.</p>
+<figure><img src="../../visual-audit/pass-2/18-files-light-1440x900.png"><figcaption>Files library.</figcaption></figure><figure><img src="../../visual-audit/pass-2/17-canvas-light-1440x900.png"><figcaption>Canvas brainstorm.</figcaption></figure>
+<h2>11. Backup and restore</h2>
+<p>Go to Settings → Backup and recovery, choose a backup folder (a local folder, external drive, or a OneDrive/Google Drive/Dropbox-synced folder), and pick a schedule (hourly, daily, weekly) and how many backups to keep. Orsen Folio never syncs the live database: each backup is a single consistent <code>.ofbackup</code> file with a SHA-256 checksum, verified after writing. Backups can be encrypted with a separate passphrase (AES-256-GCM).</p>
+<p>To restore, choose <b>Restore from file…</b>, review the preview (item counts and date), and restore into a new workspace — your current workspace is never overwritten.</p>
+<figure><img src="../../visual-audit/pass-2/21-settings-backup-light-1440x900.png"><figcaption>Backup settings.</figcaption></figure>
+<div class="note">Orsen Folio writes backups to the folder you choose; whether they reach the cloud depends on your sync client. Orsen Folio does not upload anything itself and is not a multi-device sync service.</div>
+<h2>12. Settings, AI and privacy</h2>
+<p>Settings covers appearance (theme, accent, density, interface scale), editor, navigation, shortcuts, meetings, audio, notifications, vault security, storage, backup, AI, import/export, accessibility and multiple workspaces.</p>
+<p><b>AI is off by default.</b> If you enable it, you bring your own provider — OpenAI, Anthropic, Google Gemini, xAI, OpenRouter, a local Ollama model, or any OpenAI-compatible endpoint. Keys are encrypted with Windows DPAPI (Electron safeStorage). Each request is started by you and shows exactly what will be sent; vault content is excluded. Available actions in 1.0.0: Summarize, Improve writing, Extract action items, Translate and Ask a question about the current page.</p>
+<figure><img src="../../visual-audit/pass-2/20-settings-appearance-dark-1440x900.png"><figcaption>Appearance settings in Dark mode.</figcaption></figure>
+<h2>13. Keyboard shortcuts</h2>
+<table><tr><th>Action</th><th>Shortcut</th></tr><tr><td>Search / command palette</td><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td></tr><tr><td>New page</td><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td></tr><tr><td>Quick capture (works system-wide)</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd></td></tr><tr><td>Lock vault</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td></tr><tr><td>Insert block</td><td><kbd>/</kbd> in the editor</td></tr><tr><td>Link a page</td><td><kbd>@</kbd> in the editor</td></tr><tr><td>Find in page</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td></tr></table>
+<p>All shortcuts can be changed in Settings → Keyboard shortcuts.</p>
+<figure><img src="../../visual-audit/pass-2/24-quick-capture-light-1440x900.png"><figcaption>Quick capture: note, task, idea, link or reminder.</figcaption></figure>
+<h2>14. Troubleshooting</h2>
+<p><b>Where is my data?</b> <code>%APPDATA%\Orsen Folio\workspaces\&lt;id&gt;\</code> (folio.sqlite, files, audio, vault). Uninstalling keeps this folder.</p>
+<p><b>The workspace will not open.</b> Orsen Folio keeps the previous database generation and falls back to it automatically. If both are damaged, restore a backup from Settings → Backup and recovery. Settings → Storage has an integrity check.</p>
+<p><b>Forgot the vault password.</b> Use “Forgot password? Use recovery key” on the lock screen to set a new password.</p>
+</body></html>

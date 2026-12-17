@@ -1,0 +1,126 @@
+{
+  "name": "orsen-folio",
+  "productName": "Orsen Folio",
+  "version": "1.0.0",
+  "description": "Orsen Folio — offline-first private workspace for notes, meetings, tasks, calendar, databases and an encrypted vault.",
+  "author": {
+    "name": "Orsen Labs",
+    "email": "hello@orsenlabs.local"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build:renderer": "vite build",
+    "build:main": "node scripts/build-main.mjs",
+    "build": "npm run build:main && npm run build:renderer",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "bench": "node scripts/benchmark.mjs benchmark-results.json",
+    "pack:win": "electron-builder --win nsis zip --x64 --publish never",
+    "start": "electron .",
+    "audit:visual": "xvfb-run -a -s \"-screen 0 2600x1500x24\" node scripts/visual-audit.mjs"
+  },
+  "build": {
+    "appId": "com.orsenlabs.folio",
+    "productName": "Orsen Folio",
+    "copyright": "Copyright © 2026 Orsen Labs",
+    "directories": {
+      "output": "release-build",
+      "buildResources": "assets/build"
+    },
+    "files": [
+      "dist-electron/**",
+      "dist-renderer/**",
+      "assets/brand/png/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/brand/ico/icon.ico",
+      "legalTrademarks": "Orsen Labs",
+      "publisherName": "Orsen Labs",
+      "artifactName": "Orsen-Folio-Portable-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Orsen Folio",
+      "installerIcon": "assets/brand/ico/installer.ico",
+      "uninstallerIcon": "assets/brand/ico/installer.ico",
+      "installerHeaderIcon": "assets/brand/ico/installer.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Orsen-Folio-Setup-${version}-x64.${ext}",
+      "license": "assets/build/license.txt"
+    }
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/noto-sans-sinhala": "^5.3.1",
+    "@fontsource/noto-sans-tamil": "^5.3.1",
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
+    "@tiptap/extension-character-count": "^2.27.3",
+    "@tiptap/extension-code-block-lowlight": "^2.27.3",
+    "@tiptap/extension-highlight": "^2.27.3",
+    "@tiptap/extension-image": "^2.27.3",
+    "@tiptap/extension-link": "^2.27.3",
+    "@tiptap/extension-placeholder": "^2.27.3",
+    "@tiptap/extension-table": "^2.27.3",
+    "@tiptap/extension-table-cell": "^2.27.3",
+    "@tiptap/extension-table-header": "^2.27.3",
+    "@tiptap/extension-table-row": "^2.27.3",
+    "@tiptap/extension-task-item": "^2.27.3",
+    "@tiptap/extension-task-list": "^2.27.3",
+    "@tiptap/extension-text-align": "^2.27.3",
+    "@tiptap/extension-underline": "^2.27.3",
+    "@tiptap/pm": "^2.27.3",
+    "@tiptap/react": "^2.27.3",
+    "@tiptap/starter-kit": "^2.27.3",
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@types/turndown": "^5.0.6",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "katex": "^0.16.47",
+    "lowlight": "^3.3.0",
+    "lucide-react": "^0.460.0",
+    "marked": "^14.1.4",
+    "playwright": "1.49",
+    "png-to-ico": "^2.1.8",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sharp": "^0.33.5",
+    "turndown": "^7.2.5",
+    "typescript": "5.6",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "sharp@0.33.5": true
+  }
+}
