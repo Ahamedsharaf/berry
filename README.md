@@ -115,7 +115,7 @@ These documents were originally written for Orsen Folio 1.0.0; check the current
 
 ## Feedback and contributions
 
-Found a problem or have an idea? Please [open an issue](../../issues) with clear steps, your Windows version and relevant screenshots. Avoid sharing passwords, vault contents, personal documents or API keys.
+Found a problem or have an idea? Please [open an issue](../../issues) with clear steps, your Windows version and relevant screenshots. Avoid sharing passwords, vault contents, personal documents or API keys. See [CONTRIBUTING.md](CONTRIBUTING.md) for development and contribution guidance.
 
 For sensitive security issues, please contact Orsen Labs through [orsenlabs.com](https://orsenlabs.com/) rather than posting secrets publicly.
 
