@@ -1,4 +1,4 @@
-// Orsen Folio storage layer: official SQLite WASM (FTS5 enabled) with atomic on-disk persistence.
+// Berry storage layer: official SQLite WASM (FTS5 enabled) with atomic on-disk persistence.
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -14,7 +14,7 @@ export function locateWasm(): string {
     path.join(process.cwd(), 'node_modules/@sqlite.org/sqlite-wasm/dist/sqlite3.wasm'),
   ].filter(Boolean);
   for (const c of candidates) if (fs.existsSync(c)) return c;
-  throw new Error('SQLite engine file (sqlite3.wasm) is missing. Please reinstall Orsen Folio.');
+  throw new Error('SQLite engine file (sqlite3.wasm) is missing. Please reinstall Berry.');
 }
 
 export function loadSqlite(): Promise<Sqlite3> {

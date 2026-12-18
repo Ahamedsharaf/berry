@@ -29,7 +29,7 @@ export function SettingsView({ section }: { section?: string }) {
       </>}
       {sec === 'appearance' && <>
         <Row label="Theme"><Seg value={s.appearance.theme} onChange={(v) => set('appearance', { theme: v })} options={[{ value: 'light', label: 'Light', icon: 'Sun' }, { value: 'dark', label: 'Dark', icon: 'Moon' }, { value: 'system', label: 'System', icon: 'Monitor' }]} /></Row>
-        <Row label="Accent color"><div className="row" style={{ gap: 8 }}>{[['blue', '#2F6FEB'], ['green', '#2F8F5B'], ['violet', '#7357D6'], ['graphite', '#55595F'], ['amber', '#B7791F']].map(([k, c]) => <button key={k} className={'swatch lg' + (s.appearance.accent === k ? ' on' : '')} style={{ background: c }} aria-label={k} title={k} onClick={() => set('appearance', { accent: k })} />)}</div></Row>
+        <Row label="Accent color"><div className="row" style={{ gap: 8 }}>{[['blue', '#2F6FEB'], ['green', '#2F8F5B'], ['violet', '#6947EB'], ['graphite', '#55595F'], ['amber', '#B7791F']].map(([k, c]) => <button key={k} className={'swatch lg' + (s.appearance.accent === k ? ' on' : '')} style={{ background: c }} aria-label={k} title={k} onClick={() => set('appearance', { accent: k })} />)}</div></Row>
         <Row label="Density"><Seg value={s.appearance.density} onChange={(v) => set('appearance', { density: v })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} /></Row>
         <Row label="Interface scale" hint={s.appearance.uiScale + '%'}><input type="range" min={80} max={150} step={10} value={s.appearance.uiScale} onChange={(e) => set('appearance', { uiScale: Number(e.target.value) })} aria-label="Interface scale" /></Row>
         <Row label="Show right panel by default"><Toggle on={s.appearance.rightPanel} onChange={(v) => set('appearance', { rightPanel: v })} label="Right panel" /></Row>
@@ -50,7 +50,7 @@ export function SettingsView({ section }: { section?: string }) {
         <Row label="Show breadcrumbs"><Toggle on={s.navigation.showBreadcrumbs} onChange={(v) => set('navigation', { showBreadcrumbs: v })} label="Breadcrumbs" /></Row>
       </>}
       {sec === 'shortcuts' && <>
-        <Row label="Global quick capture" hint="Ctrl + Shift + Space opens Quick Capture even when Orsen Folio is in the background."><Toggle on={s.shortcuts.globalQuickCapture} onChange={(v) => set('shortcuts', { globalQuickCapture: v })} label="Global quick capture" /></Row>
+        <Row label="Global quick capture" hint="Ctrl + Shift + Space opens Quick Capture even when Berry is in the background."><Toggle on={s.shortcuts.globalQuickCapture} onChange={(v) => set('shortcuts', { globalQuickCapture: v })} label="Global quick capture" /></Row>
         <div className="card" style={{ marginTop: 12 }}>{[['Search and commands', 'Ctrl K'], ['Quick capture', 'Ctrl ⇧ Space'], ['New page', 'Ctrl N'], ['Lock Vault', 'Ctrl ⇧ L'], ['Find in page', 'Ctrl F'], ['Find and replace', 'Ctrl H'], ['Toggle sidebar', 'Ctrl \\'], ['Toggle right panel', 'Ctrl .'], ['Focus mode', 'Ctrl ⇧ F'], ['New tab / close tab', 'Ctrl T / Ctrl W'], ['Next tab', 'Ctrl Tab'], ['Back / forward', 'Alt ← / Alt →'], ['Settings', 'Ctrl ,'], ['Slash commands (in editor)', '/'], ['Mention a page', '@ or [['], ['Undo / redo', 'Ctrl Z / Ctrl Y'], ['Bold / italic / underline', 'Ctrl B / I / U'], ['Inline code', 'Ctrl E'], ['Link', 'Ctrl K (with selection)']].map(([l, k]) => <div key={l} className="row" style={{ minHeight: 34, fontSize: 13.5, borderBottom: '1px solid var(--border)' }}><span className="grow">{l}</span><span className="row" style={{ gap: 4 }}>{k.split(' / ').map((x, i) => <React.Fragment key={i}>{i > 0 && <span className="faint">/</span>}{x.split(' ').map((y) => <Kbd key={y} k={y} />)}</React.Fragment>)}</span></div>)}</div>
         <p className="faint" style={{ fontSize: 12.5 }}>Custom shortcut remapping is not available in version 1.0.</p>
       </>}
@@ -199,9 +199,9 @@ function AdvancedSection({ s, set }: any) {
 function AboutSection() {
   const info = useStore((x) => x.info);
   return <div className="col" style={{ gap: 14 }}>
-    <div className="row" style={{ gap: 14 }}><LogoMark size={56} /><div><div style={{ fontSize: 20, fontWeight: 650, letterSpacing: '-.01em' }}>Orsen Folio</div><div className="muted">Your work. Your memories. Your private world.</div></div></div>
+    <div className="row" style={{ gap: 14 }}><LogoMark size={56} /><div><div style={{ fontSize: 20, fontWeight: 650, letterSpacing: '-.01em' }}>Berry</div><div className="muted">Your work. Your memories. Your private world.</div></div></div>
     <div className="prop-grid" style={{ maxWidth: 520 }}><div className="k">Version</div><div className="tnum">{info?.version}</div><div className="k">Developer</div><div>Orsen Labs</div><div className="k">Electron</div><div className="tnum">{info?.electron}</div><div className="k">Platform</div><div>{info?.platform}</div><div className="k">Data folder</div><div className="mono ellipsis" style={{ fontSize: 11.5 }}>{info?.userData}</div></div>
-    <div className="card" style={{ fontSize: 13, lineHeight: 1.6 }}>Orsen Folio works offline. It has no accounts, no telemetry and no cloud sync. Your data stays in the folder above unless you export it, back it up somewhere else, or explicitly send a request to an AI provider you configured.</div>
+    <div className="card" style={{ fontSize: 13, lineHeight: 1.6 }}>Berry works offline. It has no accounts, no telemetry and no cloud sync. Your data stays in the folder above unless you export it, back it up somewhere else, or explicitly send a request to an AI provider you configured.</div>
     <div className="faint" style={{ fontSize: 12 }}>© 2026 Orsen Labs. Open-source components are listed in THIRD-PARTY-NOTICES.txt. Inter and JetBrains Mono are used under the SIL Open Font License 1.1.</div>
   </div>;
 }

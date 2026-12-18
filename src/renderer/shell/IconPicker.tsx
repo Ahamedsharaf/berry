@@ -15,7 +15,7 @@ export function IconPicker({ anchor, onClose, onPick, onRemove, onReset, current
   return <Popover anchor={anchor} onClose={onClose} width={348}>
     <div style={{ padding: 6, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div className="row"><input className="input" autoFocus placeholder="Search icons" value={q} onChange={(e) => setQ(e.target.value)} />
-        {onReset && <button className="btn sm ghost" onClick={() => { onReset(); onClose(); }} title="Let Orsen Folio choose automatically">Auto</button>}
+        {onReset && <button className="btn sm ghost" onClick={() => { onReset(); onClose(); }} title="Let Berry choose automatically">Auto</button>}
         <button className="btn sm ghost" onClick={() => { onRemove(); onClose(); }}>Remove</button></div>
       <div className="row" style={{ gap: 4 }}>{COLORS.map((c) => <button key={String(c)} onClick={() => setCol(c)} aria-label={c ?? 'Default color'} style={{ width: 18, height: 18, borderRadius: 9, border: col === c ? '2px solid var(--text)' : '1px solid var(--border)', background: c ?? 'var(--text-2)', padding: 0 }} />)}</div>
       {!q && fav.length > 0 && <><div className="menu-h" style={{ padding: '2px 2px' }}>Favorites</div><Grid names={fav} /></>}

@@ -42,7 +42,7 @@ async function seed() {
   ids.lecture = lec.id;
   await R('ws.createPage', { title: 'Brand guidelines — Aftermagic', content: '<p>Voice: confident, warm, specific. Avoid hype words.</p><h2>Colors</h2><p>Primary ink #1A1A1A, accent electric blue.</p>' });
   await R('ws.createPage', { title: 'Monthly budget — December', content: '<p>Rent, utilities, subscriptions and savings goals.</p>' });
-  await R('ws.createPage', { title: 'Weekly review', content: '<h2>Wins</h2><ul><li><p>Shipped the Orsen Folio beta</p></li></ul><h2>Next week</h2><ul><li><p>Client workshop prep</p></li></ul>' });
+  await R('ws.createPage', { title: 'Weekly review', content: '<h2>Wins</h2><ul><li><p>Shipped the Berry beta</p></li></ul><h2>Next week</h2><ul><li><p>Client workshop prep</p></li></ul>' });
   await R('ws.createPage', { title: 'Book notes — Deep Work', content: '<p>Rule 1: Work deeply. Rule 2: Embrace boredom.</p>' });
   await R('ws.createPage', { title: 'Recipe — Kiribath', content: '<p>Milk rice for celebrations. 2 cups rice, 1 can coconut milk, salt.</p>' });
   await R('ws.createPage', { title: 'Startup ideas', content: '<p>AI UGC studio for local brands; offline-first school notes app.</p>' });

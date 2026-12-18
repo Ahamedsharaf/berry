@@ -1,4 +1,4 @@
-/* Orsen Folio — module styles (editor, home, meetings, tasks, calendar, vault, databases, canvas, files, settings, AI) */
+/* Berry — module styles (editor, home, meetings, tasks, calendar, vault, databases, canvas, files, settings, AI) */
 .accent-text { color: var(--accent); }
 .link-btn { background: none; border: 0; color: var(--accent); font-size: 13px; padding: 2px 0; cursor: pointer; }
 .link-btn:hover { text-decoration: underline; }

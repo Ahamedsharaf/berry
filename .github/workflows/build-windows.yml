@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $env:ORSEN_USER_DATA = "$env:RUNNER_TEMP\of-smoke"; $env:ORSEN_NO_EXIT_BACKUP = '1'
-          $p = Start-Process -FilePath "release-build\win-unpacked\Orsen Folio.exe" -PassThru
+          $p = Start-Process -FilePath "release-build\win-unpacked\Berry.exe" -PassThru
           Start-Sleep -Seconds 20
           if ($p.HasExited) { throw "App exited early with code $($p.ExitCode)" }
           Stop-Process -Id $p.Id -Force
@@ -45,10 +45,10 @@ jobs:
         shell: pwsh
         run: |
           $v = node -p "require('./package.json').version"
-          Start-Process "release-build\Orsen-Folio-Setup-$v-x64.exe" -ArgumentList '/S' -Wait
-          $exe = "$env:LOCALAPPDATA\Programs\Orsen Folio\Orsen Folio.exe"
+          Start-Process "release-build\Berry-Setup-$v-x64.exe" -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\Berry\Berry.exe"
           if (-not (Test-Path $exe)) { throw 'Installed exe missing' }
-          Start-Process "$env:LOCALAPPDATA\Programs\Orsen Folio\Uninstall Orsen Folio.exe" -ArgumentList '/S' -Wait
+          Start-Process "$env:LOCALAPPDATA\Programs\Berry\Uninstall Berry.exe" -ArgumentList '/S' -Wait
           Start-Sleep -Seconds 10
           if (Test-Path $exe) { throw 'Uninstall left the exe behind' }
       - name: Checksums
@@ -56,7 +56,7 @@ jobs:
         run: Get-ChildItem release-build -File | Where-Object { $_.Extension -in '.exe', '.zip' } | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content release-build\SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: orsen-folio-windows-x64
+          name: berry-windows-x64
           path: |
             release-build/*.exe
             release-build/*.zip

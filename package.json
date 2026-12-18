@@ -1,8 +1,8 @@
 {
   "name": "orsen-folio",
-  "productName": "Orsen Folio",
-  "version": "1.0.0",
-  "description": "Orsen Folio — offline-first private workspace for notes, meetings, tasks, calendar, databases and an encrypted vault.",
+  "productName": "Berry",
+  "version": "1.0.1",
+  "description": "Berry — offline-first private workspace for notes, meetings, tasks, calendar, databases and an encrypted vault.",
   "author": {
     "name": "Orsen Labs",
     "email": "hello@orsenlabs.local"
@@ -24,7 +24,7 @@
   },
   "build": {
     "appId": "com.orsenlabs.folio",
-    "productName": "Orsen Folio",
+    "productName": "Berry",
     "copyright": "Copyright © 2026 Orsen Labs",
     "directories": {
       "output": "release-build",
@@ -54,7 +54,7 @@
       "icon": "assets/brand/ico/icon.ico",
       "legalTrademarks": "Orsen Labs",
       "publisherName": "Orsen Labs",
-      "artifactName": "Orsen-Folio-Portable-${version}-${arch}.${ext}"
+      "artifactName": "Berry-Portable-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -62,12 +62,12 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Orsen Folio",
+      "shortcutName": "Berry",
       "installerIcon": "assets/brand/ico/installer.ico",
       "uninstallerIcon": "assets/brand/ico/installer.ico",
       "installerHeaderIcon": "assets/brand/ico/installer.ico",
       "deleteAppDataOnUninstall": false,
-      "artifactName": "Orsen-Folio-Setup-${version}-x64.${ext}",
+      "artifactName": "Berry-Setup-${version}-x64.${ext}",
       "license": "assets/build/license.txt"
     }
   },

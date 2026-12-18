@@ -1,4 +1,4 @@
-// Orsen Folio — Electron main process (OS integration, IPC boundary, scheduling).
+// Berry — Electron main process (OS integration, IPC boundary, scheduling).
 import { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme, Tray, Menu, globalShortcut, powerMonitor, clipboard, Notification, safeStorage, protocol, net, session, nativeImage } from 'electron';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -12,13 +12,16 @@ import { htmlToMarkdown, markdownToHtml, htmlDocument } from '../src/core/markdo
 import { complete, PROVIDERS, ProviderId } from '../src/core/ai';
 import { passwordStrength, randomId } from '../src/core/crypto';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 protocol.registerSchemesAsPrivileged([{ scheme: 'folio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: false } }]);
 
 // ---------- paths & portable mode ----------
 const exeDir = path.dirname(app.getPath('exe'));
 const portableDir = path.join(exeDir, 'OrsenFolioData');
-const USER_DATA = process.env.ORSEN_USER_DATA || (fs.existsSync(portableDir) && app.isPackaged ? portableDir : app.getPath('userData'));
+// The old packaged user-data path is deliberately retained for a seamless upgrade.
+// Existing notes, Vault data, settings and saved workspace paths are not migrated or copied.
+const stableUserData = app.isPackaged ? path.join(app.getPath('appData'), 'Orsen Folio') : app.getPath('userData');
+const USER_DATA = process.env.ORSEN_USER_DATA || (fs.existsSync(portableDir) && app.isPackaged ? portableDir : stableUserData);
 app.setPath('userData', USER_DATA);
 fs.mkdirSync(USER_DATA, { recursive: true });
 const settings = new SettingsStore(path.join(USER_DATA, 'settings.json'));
@@ -156,7 +159,7 @@ const handlers: Record<string, (...a: any[]) => any> = {
   'backup.setPassphrase': (p: string | null) => { backupPassphrase = p || null; return !!backupPassphrase; },
   'backup.verify': (file: string, pass?: string) => verifyBackup(file, pass || backupPassphrase || undefined),
   'backup.preview': (file: string, pass?: string) => previewBackup(file, pass || backupPassphrase || undefined),
-  'backup.pickFile': async () => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: 'Orsen Folio backup', extensions: ['ofbackup'] }] }); return r.canceled ? null : r.filePaths[0]; },
+  'backup.pickFile': async () => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: 'Berry backup', extensions: ['ofbackup'] }] }); return r.canceled ? null : r.filePaths[0]; },
   'backup.restore': async (file: string, name: string, pass?: string) => { const id = randomId(); const dir = path.join(USER_DATA, 'workspaces', id); restoreBackup(file, dir, pass || undefined); const e = { id, name: name || 'Restored workspace', dir, lastOpened: Date.now() }; const reg = readReg(); reg.list.push(e); writeReg(reg); return e; },
   'backup.reveal': (file: string) => shell.showItemInFolder(file),
   'files.pick': async (mode: 'import' | 'link') => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile', 'multiSelections'] }); if (r.canceled) return []; return r.filePaths.map((f) => W().addFile(f, mode)); },
@@ -181,7 +184,7 @@ const handlers: Record<string, (...a: any[]) => any> = {
   'export.pageHtmlToPdfBuffer': async (html: string) => (await htmlToPdf(html)).toString('base64'),
   'import.markdown': async (parentId?: string) => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'Markdown', extensions: ['md', 'markdown', 'txt'] }] }); if (r.canceled) return []; return r.filePaths.map((f) => { const { title, html } = markdownToHtml(fs.readFileSync(f, 'utf8')); return W().createPage({ title: title ?? path.basename(f).replace(/\.(md|markdown|txt)$/i, ''), content: html, parent_id: parentId ?? null }); }); },
   'import.ics': async () => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: 'Calendar', extensions: ['ics'] }] }); if (r.canceled) return null; return W().importICS(fs.readFileSync(r.filePaths[0], 'utf8')); },
-  'export.ics': async () => { const p = await saveDialog('Orsen Folio Calendar.ics', [{ name: 'iCalendar', extensions: ['ics'] }]); if (!p) return null; fs.writeFileSync(p, W().exportICS()); return p; },
+  'export.ics': async () => { const p = await saveDialog('Berry Calendar.ics', [{ name: 'iCalendar', extensions: ['ics'] }]); if (!p) return null; fs.writeFileSync(p, W().exportICS()); return p; },
   'import.csv': async () => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: 'CSV', extensions: ['csv'] }] }); if (r.canceled) return null; return W().importCSV(path.basename(r.filePaths[0], '.csv'), fs.readFileSync(r.filePaths[0], 'utf8')); },
   'export.csv': async (dbId: string) => { const d = W().getDatabase(dbId)!; const p = await saveDialog(safeName(d.name) + '.csv', [{ name: 'CSV', extensions: ['csv'] }]); if (!p) return null; fs.writeFileSync(p, '\uFEFF' + W().exportCSV(dbId)); return p; },
   'export.dataUrl': async (name: string, dataUrl: string, ext: string) => { const p = await saveDialog(name, [{ name: ext.toUpperCase(), extensions: [ext] }]); if (!p) return null; const b64 = dataUrl.split(',')[1]; if (ext === 'pdf') { const html = '<html><body style="margin:0"><img src="' + dataUrl + '" style="width:100%"></body></html>'; fs.writeFileSync(p, await htmlToPdf(html)); } else fs.writeFileSync(p, Buffer.from(b64, 'base64')); return p; },
@@ -222,7 +225,7 @@ function showWindow() { if (!win || win.isDestroyed()) createWindow(); else { if
 function createWindow(route?: string) {
   const s = settings.get();
   const w = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 960, minHeight: 600, show: false, title: 'Orsen Folio',
+    width: 1440, height: 900, minWidth: 960, minHeight: 600, show: false, title: 'Berry',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#191A1C' : '#FFFFFF', icon: assetPath('brand', 'png', 'icon-256.png'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: s.editor.spellcheck, devTools: !app.isPackaged || s.advanced.devTools },
@@ -241,8 +244,8 @@ function createWindow(route?: string) {
 
 function createTray() {
   try {
-    const img = nativeImage.createFromPath(assetPath('brand', 'png', 'tray-32.png')); tray = new Tray(img.isEmpty() ? nativeImage.createEmpty() : img); tray.setToolTip('Orsen Folio');
-    tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Open Orsen Folio', click: showWindow }, { label: 'Quick capture', click: () => { showWindow(); send('quick-capture'); } }, { label: 'Lock Vault', click: () => vault?.lock() }, { type: 'separator' }, { label: 'Back up now', click: () => runBackup('manual') }, { type: 'separator' }, { label: 'Quit', click: () => { quitting = true; app.quit(); } }]));
+    const img = nativeImage.createFromPath(assetPath('brand', 'png', 'tray-32.png')); tray = new Tray(img.isEmpty() ? nativeImage.createEmpty() : img); tray.setToolTip('Berry');
+    tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Open Berry', click: showWindow }, { label: 'Quick capture', click: () => { showWindow(); send('quick-capture'); } }, { label: 'Lock Vault', click: () => vault?.lock() }, { type: 'separator' }, { label: 'Back up now', click: () => runBackup('manual') }, { type: 'separator' }, { label: 'Quit', click: () => { quitting = true; app.quit(); } }]));
     tray.on('click', showWindow);
   } catch { tray = null; }
 }
@@ -264,7 +267,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); } else {
     session.defaultSession.setDisplayMediaRequestHandler((_req, cb) => { cb({ audio: process.platform === 'win32' ? 'loopback' : undefined } as any); }, { useSystemPicker: false });
     const reg = readReg(); let entry = reg.list.find((x) => x.id === reg.current) ?? reg.list[0];
     if (!entry) { const id = randomId(); entry = { id, name: settings.get().workspace.name || 'Personal', dir: path.join(USER_DATA, 'workspaces', id), lastOpened: Date.now() }; }
-    try { await openWorkspace(entry); } catch (e) { dialog.showErrorBox('Orsen Folio could not open your workspace', (e as Error).message + '\n\nYour data has not been deleted. Data folder: ' + entry.dir); }
+    try { await openWorkspace(entry); } catch (e) { dialog.showErrorBox('Berry could not open your workspace', (e as Error).message + '\n\nYour data has not been deleted. Data folder: ' + entry.dir); }
     applySettings(); createWindow(); createTray();
     powerMonitor.on('lock-screen', () => { if (settings.get().vault.lockOnSessionLock) vault?.lock(); });
     powerMonitor.on('suspend', () => { vault?.lock(); ws?.db.save(); });

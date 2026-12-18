@@ -1,14 +1,14 @@
-Orsen Folio 1.0.0 — End User License Agreement
+Berry 1.0.1 — End User License Agreement
 Copyright (c) 2026 Orsen Labs. All rights reserved.
 
-1. Licence. Orsen Labs grants you a personal, non-exclusive, non-transferable licence to install and use Orsen Folio on computers you own or control.
+1. Licence. Orsen Labs grants you a personal, non-exclusive, non-transferable licence to install and use Berry on computers you own or control.
 
-2. Your data. Orsen Folio stores your workspace on your own computer. Orsen Labs does not collect, receive or have access to your notes, files, vault items, recordings or backups. Optional AI features only send content to a provider you configure yourself, and only when you start an AI action.
+2. Your data. Berry stores your workspace on your own computer. Orsen Labs does not collect, receive or have access to your notes, files, vault items, recordings or backups. Optional AI features only send content to a provider you configure yourself, and only when you start an AI action.
 
 3. Security. The Secure Vault encrypts items with AES-256-GCM using a key derived from your master password (scrypt). If you lose both your master password and your recovery key, vault contents cannot be recovered by anyone, including Orsen Labs.
 
-4. Backups. You are responsible for keeping backups of your data. Orsen Folio provides automatic and manual backup tools to help you do so.
+4. Backups. You are responsible for keeping backups of your data. Berry provides automatic and manual backup tools to help you do so.
 
 5. No warranty. The software is provided "as is", without warranty of any kind, express or implied. To the maximum extent permitted by law, Orsen Labs is not liable for any loss of data, profits or other damages arising from the use of the software.
 
-6. Third-party components. Orsen Folio includes open-source components distributed under their own licences, listed in THIRD-PARTY-NOTICES.txt.
+6. Third-party components. Berry includes open-source components distributed under their own licences, listed in THIRD-PARTY-NOTICES.txt.

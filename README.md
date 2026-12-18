@@ -1,6 +1,8 @@
-# Orsen Folio
+# Berry
 
-*Your work. Your memories. Your private world.* — by Orsen Labs, version 1.0.0.
+*Your work. Your memories. Your private world.* — by Orsen Labs, version 1.0.1.
+
+Previously Orsen Folio. Existing app data, deep links and backup formats are retained for compatibility.
 
 An offline-first Windows desktop workspace for notes, meetings, tasks, calendar, databases, files, a visual canvas and an encrypted Vault, with verified local backups and optional bring-your-own-key AI.
 

@@ -1,4 +1,4 @@
-/* Orsen Folio design system — tokens */
+/* Berry design system — tokens */
 :root {
   --bg: #FFFFFF; --sidebar: #F7F7F5; --surface: #F3F3F1; --surface-2: #EDEDEA; --text: #202124; --text-2: #66686C; --text-3: #8E9095;
   --border: #E8E8E6; --border-strong: #D9D9D6; --accent: #315DE4; --accent-text: #FFFFFF; --accent-soft: rgba(49, 93, 228, .09); --accent-softer: rgba(49, 93, 228, .05);
@@ -19,7 +19,7 @@
 }
 [data-accent='green'] { --accent: #2F7D5B; --accent-soft: rgba(47, 125, 91, .1); --accent-softer: rgba(47, 125, 91, .05); }
 [data-theme='dark'][data-accent='green'] { --accent: #7FCFA5; --accent-soft: rgba(127, 207, 165, .13); }
-[data-accent='violet'] { --accent: #6A4FD0; --accent-soft: rgba(106, 79, 208, .1); --accent-softer: rgba(106, 79, 208, .05); }
+[data-accent='violet'] { --accent: #6947EB; --accent-soft: rgba(105, 71, 235, .1); --accent-softer: rgba(105, 71, 235, .05); }
 [data-theme='dark'][data-accent='violet'] { --accent: #B4A2FF; --accent-soft: rgba(180, 162, 255, .14); }
 [data-accent='graphite'] { --accent: #3B3F46; --accent-soft: rgba(59, 63, 70, .09); --accent-softer: rgba(59, 63, 70, .05); }
 [data-theme='dark'][data-accent='graphite'] { --accent: #D6D8DC; --accent-soft: rgba(214, 216, 220, .12); }

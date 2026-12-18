@@ -4,7 +4,7 @@ import { atomicWrite } from './db';
 
 export const DEFAULT_SETTINGS = {
   general: { language: 'en', startPage: 'home' as 'home' | 'last', openAtLogin: false, minimizeToTray: false, confirmDelete: true, weekStartsOn: 1 as 0 | 1, timeFormat: '24h' as '12h' | '24h' },
-  appearance: { theme: 'system' as 'light' | 'dark' | 'system', accent: 'blue', density: 'comfortable' as 'comfortable' | 'compact', uiScale: 100, sidebarWidth: 248, sidebarCollapsed: false, rightPanel: true },
+  appearance: { theme: 'system' as 'light' | 'dark' | 'system', accent: 'violet', density: 'comfortable' as 'comfortable' | 'compact', uiScale: 100, sidebarWidth: 248, sidebarCollapsed: false, rightPanel: true },
   workspace: { name: 'Personal', homeSections: ['capture', 'today', 'meetings', 'recent', 'pinned', 'deadlines'], hiddenSections: [] as string[], showGreeting: true },
   editor: { fontSize: 16, docWidth: 'normal' as 'narrow' | 'normal' | 'wide' | 'full', spellcheck: true, autoIcons: true, smartTypography: true, showWordCount: true, versionIntervalMin: 5, codeTheme: 'auto' },
   navigation: { restoreTabs: true, openInNewTab: false, showBreadcrumbs: true },

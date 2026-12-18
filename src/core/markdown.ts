@@ -38,5 +38,5 @@ const DOC_CSS = 'body{font-family:Inter,"Segoe UI Variable","Segoe UI",system-ui
 
 export function htmlDocument(title: string, html: string): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(title) + '</title><meta name="generator" content="Orsen Folio 1.0.0"><style>' + DOC_CSS + '</style></head><body><h1>' + esc(title) + '</h1>' + html + '</body></html>';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(title) + '</title><meta name="generator" content="Berry 1.0.1"><style>' + DOC_CSS + '</style></head><body><h1>' + esc(title) + '</h1>' + html + '</body></html>';
 }

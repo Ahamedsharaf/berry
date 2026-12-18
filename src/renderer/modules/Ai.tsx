@@ -15,11 +15,11 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export const textToHtml = (s: string) => s.split(/\n{2,}/).map((para) => /^\s*[-*•] /m.test(para) ? '<ul>' + para.split('\n').filter(Boolean).map((l) => '<li><p>' + esc(l.replace(/^\s*[-*•]\s*(\[ \]\s*)?/, '')) + '</p></li>').join('') + '</ul>' : '<p>' + esc(para).replace(/\n/g, '<br>') + '</p>').join('');
 
 function useAiConfig() { const s = useStore((x) => x.settings?.ai); return s; }
-async function send(cfg: any, prompt: string) { return rpc<string>('ai.complete', { provider: cfg.provider, model: cfg.model || undefined, endpoint: cfg.endpoint || undefined, system: 'You are a helpful writing assistant inside Orsen Folio, a private notes app. Be concise.', prompt }); }
+async function send(cfg: any, prompt: string) { return rpc<string>('ai.complete', { provider: cfg.provider, model: cfg.model || undefined, endpoint: cfg.endpoint || undefined, system: 'You are a helpful writing assistant inside Berry, a private notes app. Be concise.', prompt }); }
 
 function AiOff() {
   return <div className="col" style={{ gap: 10, padding: 4 }}><div className="row" style={{ gap: 8 }}><Icon name="Sparkles" size={16} className="faint" /><b style={{ fontSize: 13.5 }}>AI is turned off</b></div>
-    <p className="faint" style={{ fontSize: 12.5, margin: 0 }}>Orsen Folio works fully without AI. If you want help summarizing or rewriting, connect your own provider (OpenAI, Anthropic, Gemini, xAI, OpenRouter, a local Ollama model, or a compatible endpoint). Every request is previewed before it is sent.</p>
+    <p className="faint" style={{ fontSize: 12.5, margin: 0 }}>Berry works fully without AI. If you want help summarizing or rewriting, connect your own provider (OpenAI, Anthropic, Gemini, xAI, OpenRouter, a local Ollama model, or a compatible endpoint). Every request is previewed before it is sent.</p>
     <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => go({ view: 'settings', sub: 'ai' })}>Open AI settings</button></div>;
 }
 
