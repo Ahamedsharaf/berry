@@ -1,7 +1,7 @@
 {
   "name": "orsen-folio",
   "productName": "Berry",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Berry — offline-first private workspace for notes, meetings, tasks, calendar, databases and an encrypted vault.",
   "author": {
     "name": "Orsen Labs",

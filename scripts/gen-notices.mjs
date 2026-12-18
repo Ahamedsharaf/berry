@@ -13,7 +13,7 @@ const all = new Map();
 const walk = (nm) => { if (!fs.existsSync(nm)) return; for (const e of fs.readdirSync(nm)) { if (e.startsWith('.')) continue; const d = path.join(nm, e); if (e.startsWith('@')) { for (const s of fs.readdirSync(d)) visit(path.join(d, s)); } else visit(d); } };
 const visit = (d) => { const p = readPkg(d); if (p?.name && !all.has(p.name + '@' + p.version)) all.set(p.name + '@' + p.version, { name: p.name, version: p.version, license: licName(p), dir: d }); walk(path.join(d, 'node_modules')); };
 walk(path.join(root, 'node_modules'));
-let s = 'BERRY 1.0.1 — THIRD-PARTY NOTICES\nCopyright (c) 2026 Orsen Labs\nGenerated ' + new Date().toISOString() + ' by scripts/gen-notices.mjs from package.json and node_modules.\n\n';
+let s = 'BERRY 1.0.2 — THIRD-PARTY NOTICES\nCopyright (c) 2026 Orsen Labs\nGenerated ' + new Date().toISOString() + ' by scripts/gen-notices.mjs from package.json and node_modules.\n\n';
 s += 'Berry includes or is built with the open-source software listed below. Each component is the property of its respective\nauthors and is distributed under its own licence, reproduced in this file. The Electron runtime ships its own LICENSE.electron.txt\nand LICENSES.chromium.html (Chromium and its dependencies) inside the installed application folder.\n\n';
 s += '========================================================================\nPART 1 — COMPONENTS SHIPPED IN THE APPLICATION (direct dependencies)\n========================================================================\n\n';
 const shipped = direct.filter((n) => !BUILD_ONLY.has(n)).sort();

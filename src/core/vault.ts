@@ -11,7 +11,8 @@ export const VAULT_MIGRATIONS = [
   'CREATE TABLE vault_versions (id TEXT PRIMARY KEY, item_id TEXT NOT NULL, blob BLOB NOT NULL, created_at INTEGER NOT NULL);',
 ];
 
-export const VAULT_CATEGORIES = ['Important documents', 'Identity documents', 'Passports', 'Certificates', 'Academic records', 'Insurance documents', 'Software licenses', 'Private notes', 'Financial records', 'Personal photographs', 'Contracts', 'Receipts', 'Warranty documents', 'Emergency information', 'Recovery information', 'Credentials'];
+export const ACCOUNT_PASSWORDS = 'Account Passwords';
+export const VAULT_CATEGORIES = [ACCOUNT_PASSWORDS, 'Important documents', 'Identity documents', 'Passports', 'Certificates', 'Academic records', 'Insurance documents', 'Software licenses', 'Private notes', 'Financial records', 'Personal photographs', 'Contracts', 'Receipts', 'Warranty documents', 'Emergency information', 'Recovery information', 'Credentials'];
 
 export interface VaultItem {
   id: string; title: string; category: string; collection?: string; tags: string[]; favorite: boolean;
@@ -101,7 +102,9 @@ export class Vault {
   save(input: Partial<VaultItem> & { title: string }): VaultItem {
     const dek = this.need(); const m = this.load(); const now = Date.now();
     const prev = input.id ? m.get(input.id) : undefined;
-    const item: VaultItem = { id: input.id ?? randomId(), title: input.title, category: input.category ?? prev?.category ?? 'Important documents', collection: input.collection ?? prev?.collection, tags: input.tags ?? prev?.tags ?? [], favorite: input.favorite ?? prev?.favorite ?? false, fields: input.fields ?? prev?.fields ?? [], notes: input.notes ?? prev?.notes ?? '', expires_at: input.expires_at !== undefined ? input.expires_at : prev?.expires_at ?? null, remind_days: input.remind_days !== undefined ? input.remind_days : prev?.remind_days ?? 30, files: input.files ?? prev?.files ?? [], created_at: prev?.created_at ?? now, updated_at: now };
+    const category = input.category ?? prev?.category ?? 'Important documents';
+    const fields = (input.fields ?? prev?.fields ?? []).map((field) => category === ACCOUNT_PASSWORDS && /^(password|recovery codes?)$/i.test(field.label.trim()) ? { ...field, secret: true } : field);
+    const item: VaultItem = { id: input.id ?? randomId(), title: input.title, category, collection: input.collection ?? prev?.collection, tags: input.tags ?? prev?.tags ?? [], favorite: input.favorite ?? prev?.favorite ?? false, fields, notes: input.notes ?? prev?.notes ?? '', expires_at: input.expires_at !== undefined ? input.expires_at : prev?.expires_at ?? null, remind_days: input.remind_days !== undefined ? input.remind_days : prev?.remind_days ?? 30, files: input.files ?? prev?.files ?? [], created_at: prev?.created_at ?? now, updated_at: now };
     this.db.transaction(() => {
       if (prev) this.db.run('INSERT INTO vault_versions(id,item_id,blob,created_at) SELECT ?, id, blob, ? FROM vault_items WHERE id=?', [randomId(), now, item.id]);
       this.db.run('INSERT INTO vault_items(id,blob,updated_at) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET blob=excluded.blob, updated_at=excluded.updated_at', [item.id, seal(dek, Buffer.from(JSON.stringify(item)), 'item:' + item.id), now]);

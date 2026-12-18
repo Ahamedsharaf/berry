@@ -12,7 +12,7 @@ import { htmlToMarkdown, markdownToHtml, htmlDocument } from '../src/core/markdo
 import { complete, PROVIDERS, ProviderId } from '../src/core/ai';
 import { passwordStrength, randomId } from '../src/core/crypto';
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 protocol.registerSchemesAsPrivileged([{ scheme: 'folio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: false } }]);
 
 // ---------- paths & portable mode ----------

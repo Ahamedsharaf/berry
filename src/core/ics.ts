@@ -55,7 +55,7 @@ export function parseICS(text: string): IcsEvent[] {
   return out;
 }
 
-export function toICS(events: IcsEvent[], prodId = '-//Orsen Labs//Berry 1.0.1//EN'): string {
+export function toICS(events: IcsEvent[], prodId = '-//Orsen Labs//Berry 1.0.2//EN'): string {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:' + prodId, 'CALSCALE:GREGORIAN'];
   for (const e of events) {
     L.push('BEGIN:VEVENT', 'UID:' + e.uid, 'DTSTAMP:' + fmtUTC(Date.now()));

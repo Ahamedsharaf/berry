@@ -4,7 +4,8 @@ import { vaultApi, rpc } from '../api';
 import { Icon, Empty, Modal, Seg, MenuButton, confirmDialog, Toggle } from '../ui';
 import { fmtDate, relDay, toInputDate, fromInputDate, ago } from '../format';
 
-const CAT_ICON: Record<string, string> = { 'Important documents': 'FileText', 'Identity documents': 'IdCard', Passports: 'BookUser', Certificates: 'Award', 'Academic records': 'GraduationCap', 'Insurance documents': 'Umbrella', 'Software licenses': 'KeyRound', 'Private notes': 'NotebookPen', 'Financial records': 'Landmark', 'Personal photographs': 'Image', Contracts: 'FilePen', Receipts: 'Receipt', 'Warranty documents': 'ShieldCheck', 'Emergency information': 'Siren', 'Recovery information': 'LifeBuoy', Credentials: 'Key' };
+const ACCOUNT_PASSWORDS = 'Account Passwords';
+const CAT_ICON: Record<string, string> = { 'Important documents': 'FileText', 'Identity documents': 'IdCard', Passports: 'BookUser', Certificates: 'Award', 'Academic records': 'GraduationCap', 'Insurance documents': 'Umbrella', 'Software licenses': 'KeyRound', 'Private notes': 'NotebookPen', 'Financial records': 'Landmark', 'Personal photographs': 'Image', Contracts: 'FilePen', Receipts: 'Receipt', 'Warranty documents': 'ShieldCheck', 'Emergency information': 'Siren', 'Recovery information': 'LifeBuoy', Credentials: 'Key', [ACCOUNT_PASSWORDS]: 'KeyRound' };
 
 function VaultSymbol({ size = 64 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="14" fill="var(--surface)" stroke="var(--border)" />
@@ -26,7 +27,7 @@ function VaultSetup() {
   const create = async () => { if (pw !== pw2) { toast('The passwords do not match.', undefined, 'error'); return; } setBusy(true); try { const r = await rpc('vault.setup', pw, true); setRec(r.recoveryKey); } catch (e) { toastError(e); } setBusy(false); };
   if (rec) return <div className="lock-wrap"><div className="lock-card" style={{ width: 460 }}><VaultSymbol /><h2>Save your recovery key</h2><p className="muted">This key can reset your master password. It is shown only once and is not stored anywhere by Berry.</p>
     <div className="mono recovery">{rec}</div><div className="row" style={{ justifyContent: 'center' }}><button className="btn" onClick={() => rpc('vault.copy', rec).then((s: number) => toast('Copied. Clipboard clears in ' + s + ' seconds.'))}><Icon name="Copy" size={14} />Copy</button><button className="btn primary" onClick={async () => setState({ vault: await rpc('vault.status') })}>I have saved it</button></div></div></div>;
-  return <div className="lock-wrap"><div className="lock-card"><VaultSymbol /><h2>Set up your Vault</h2><p className="muted">An encrypted space for passports, certificates, contracts and private notes. Everything is encrypted with AES-256-GCM using a key derived from your master password.</p>
+  return <div className="lock-wrap"><div className="lock-card"><VaultSymbol /><h2>Set up your Vault</h2><p className="muted">An encrypted space for account passwords, passports, certificates, contracts and private notes. Everything is encrypted with AES-256-GCM using a key derived from your master password.</p>
     <input className="input lg" type="password" placeholder="Master password (8+ characters)" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus aria-label="Master password" />
     {st && <div className="row" style={{ gap: 8 }}><div className="prog grow"><i style={{ width: (st.score + 1) * 20 + '%', background: ['#C2453D', '#C46A1F', '#C99A1A', '#2F8F5B', '#2F8F5B'][st.score] }} /></div><span className="faint" style={{ fontSize: 12, width: 72 }}>{st.label}</span></div>}
     <input className="input lg" type="password" placeholder="Confirm password" value={pw2} onChange={(e) => setPw2(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') create(); }} aria-label="Confirm password" />
@@ -62,6 +63,8 @@ function VaultWorkspace({ categories }: { categories: string[] }) {
   const shown = items.filter((i) => cat === 'all' || (cat === 'favorites' ? i.favorite : cat === 'expiring' ? expiring.includes(i) : i.category === cat));
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const i of items) c[i.category] = (c[i.category] ?? 0) + 1; return c; }, [items]);
   const item = items.find((i) => i.id === sel);
+  const createItem = (category: string) => setEdit({ title: '', category, fields: [], tags: [], notes: '' });
+  const currentCategory = ['all', 'favorites', 'expiring'].includes(cat) ? 'Important documents' : cat;
   return <div className="split vault">
     <div className="vault-nav">
       <div className="row" style={{ padding: '14px 12px 8px' }}><Icon name="LockOpen" size={15} className="faint" /><span style={{ fontWeight: 600, fontSize: 13.5 }}>Vault</span><div className="grow" />
@@ -76,16 +79,17 @@ function VaultWorkspace({ categories }: { categories: string[] }) {
     <div className="grow col" style={{ minWidth: 0 }}>
       <div className="toolbar"><div className="row grow" style={{ position: 'relative', maxWidth: 380 }}><Icon name="Search" size={14} className="faint" style={{ position: 'absolute', left: 10 }} /><input className="input" style={{ paddingLeft: 30, flex: 1 }} placeholder="Search unlocked Vault" value={q} onChange={(e) => setQ(e.target.value)} /></div><div className="grow" />
         <Seg value={layout} onChange={setLayout} options={[{ value: 'list', label: '', icon: 'List' }, { value: 'grid', label: '', icon: 'LayoutGrid' }]} />
-        <button className="btn primary" onClick={() => setEdit({ title: '', category: cat !== 'all' && cat !== 'favorites' && cat !== 'expiring' ? cat : 'Important documents', fields: [], tags: [], notes: '' })}><Icon name="Plus" size={14} />Add item</button></div>
+        {cat !== ACCOUNT_PASSWORDS && <button className="btn" onClick={() => createItem(ACCOUNT_PASSWORDS)}><Icon name="KeyRound" size={14} />Add account</button>}
+        <button className="btn primary" onClick={() => createItem(currentCategory)}><Icon name="Plus" size={14} />{cat === ACCOUNT_PASSWORDS ? 'Add account' : 'Add item'}</button></div>
       <div style={{ overflow: 'auto', flex: 1, padding: 16 }}>
         {cat === 'all' && !q && expiring.length > 0 && <div className="banner warn" style={{ marginBottom: 14 }}><Icon name="CalendarClock" size={15} /><span className="grow">{expiring.length === 1 ? '1 item expires' : expiring.length + ' items expire'} within {vs.showExpiryDays} days. Next: <b>{expiring[0].title}</b>, {fmtDate(expiring[0].expires_at, { month: 'short', day: 'numeric', year: 'numeric' })}.</span><button className="btn sm" onClick={() => setCat('expiring')}>Review</button></div>}
-        {!shown.length ? <Empty icon="LockKeyhole" title={q ? 'Nothing matches' : 'No items here yet'} text={q ? undefined : 'Add documents, licenses, certificates or private notes. Attachments are encrypted before they are stored.'} action={!q && <button className="btn primary" onClick={() => setEdit({ title: '', category: 'Important documents', fields: [], tags: [], notes: '' })}>Add your first item</button>} /> :
+        {!shown.length ? <Empty icon="LockKeyhole" title={q ? 'Nothing matches' : 'No items here yet'} text={q ? undefined : cat === ACCOUNT_PASSWORDS ? 'Save Gmail, social media and other account logins in your encrypted Vault.' : 'Add documents, licenses, certificates or private notes. Attachments are encrypted before they are stored.'} action={!q && <button className="btn primary" onClick={() => createItem(currentCategory)}>{cat === ACCOUNT_PASSWORDS ? 'Add your first account' : 'Add your first item'}</button>} /> :
           layout === 'list' ? <div className="list lined">{shown.map((i) => <button key={i.id} className={'list-row' + (sel === i.id ? ' sel' : '')} onClick={() => setSel(i.id)}><span className="vault-ico"><Icon name={CAT_ICON[i.category] ?? 'FileText'} size={15} /></span><span className="col grow" style={{ minWidth: 0 }}><span className="ellipsis" style={{ fontWeight: 500 }}>{i.title}</span><span className="faint ellipsis" style={{ fontSize: 12 }}>{i.category}{i.files.length ? ' · ' + i.files.length + ' file(s)' : ''}</span></span>{i.favorite && <Icon name="Star" size={13} className="faint" />}{i.expires_at && <span className={'tnum ' + (i.expires_at < Date.now() ? 'danger' : 'faint')} style={{ fontSize: 12 }}>{i.expires_at < Date.now() ? 'Expired' : 'Expires ' + relDay(i.expires_at)}</span>}</button>)}</div> :
             <div className="grid-cards">{shown.map((i) => <button key={i.id} className={'tile' + (sel === i.id ? ' sel' : '')} onClick={() => setSel(i.id)}><span className="vault-ico lg"><Icon name={CAT_ICON[i.category] ?? 'FileText'} size={18} /></span><span className="tile-t ellipsis">{i.title}</span><span className="tile-d">{i.category}</span>{i.expires_at && <span className="faint" style={{ fontSize: 12 }}>Expires {fmtDate(i.expires_at, { month: 'short', day: 'numeric', year: 'numeric' })}</span>}</button>)}</div>}
       </div>
     </div>
     {item && <VaultDetail item={item} onClose={() => setSel(null)} onEdit={() => setEdit(item)} onChange={load} />}
-    {edit && <VaultEditor item={edit} categories={categories} onClose={() => setEdit(null)} onSaved={(it) => { setEdit(null); load(); setSel(it.id); }} />}
+    {edit && (edit.category === ACCOUNT_PASSWORDS ? <AccountEditor item={edit} onClose={() => setEdit(null)} onSaved={(it: any) => { setEdit(null); setCat(ACCOUNT_PASSWORDS); setQ(''); load(); setSel(it.id); }} /> : <VaultEditor item={edit} categories={categories.filter(c => c !== ACCOUNT_PASSWORDS)} onClose={() => setEdit(null)} onSaved={(it: any) => { setEdit(null); load(); setSel(it.id); }} />)}
     {chpw && <ChangePassword onClose={() => setChpw(false)} />}
   </div>;
 }
@@ -104,7 +108,7 @@ function VaultDetail({ item, onClose, onEdit, onChange }: any) {
       <h2 style={{ fontSize: 18, margin: '0 0 4px', letterSpacing: '-.01em' }}>{item.title}</h2>
       <div className="faint" style={{ fontSize: 12 }}>Updated {ago(item.updated_at)}{item.collection ? ' · ' + item.collection : ''}</div>
       {item.expires_at && <div className={'banner ' + (item.expires_at < Date.now() ? 'err' : item.expires_at < Date.now() + 60 * 864e5 ? 'warn' : '')} style={{ marginTop: 12 }}><Icon name="CalendarClock" size={15} />{item.expires_at < Date.now() ? 'Expired ' : 'Expires '}{fmtDate(item.expires_at, { month: 'long', day: 'numeric', year: 'numeric' })}</div>}
-      {item.fields.length > 0 && <><div className="rp-h" style={{ marginTop: 18 }}>Details</div><div className="col" style={{ gap: 6 }}>{item.fields.map((f: any, i: number) => { const masked = f.secret && hide && !shown[i]; return <div key={i} className="vfield"><span className="faint" style={{ fontSize: 12 }}>{f.label}</span><div className="row"><span className={'grow ellipsis' + (f.secret ? ' mono' : '')} style={{ fontSize: 13.5 }}>{masked ? '••••••••••' : f.value}</span>{f.secret && <button className="icon-btn sm" aria-label={masked ? 'Reveal' : 'Hide'} onClick={() => setShown({ ...shown, [i]: !shown[i] })}><Icon name={masked ? 'Eye' : 'EyeOff'} size={13} /></button>}<button className="icon-btn sm" aria-label={'Copy ' + f.label} onClick={() => copy(f.value)}><Icon name="Copy" size={13} /></button></div></div>; })}</div></>}
+      {item.fields.length > 0 && <><div className="rp-h" style={{ marginTop: 18 }}>Details</div><div className="col" style={{ gap: 6 }}>{item.fields.map((f: any, i: number) => { const masked = f.secret && (item.category === ACCOUNT_PASSWORDS || hide) && !shown[i]; return <div key={i} className="vfield"><span className="faint" style={{ fontSize: 12 }}>{f.label}</span><div className="row"><span className={'grow ellipsis' + (f.secret ? ' mono' : '')} style={{ fontSize: 13.5 }}>{masked ? '••••••••••' : f.value}</span>{f.secret && <button className="icon-btn sm" aria-label={masked ? 'Reveal' : 'Hide'} onClick={() => setShown({ ...shown, [i]: !shown[i] })}><Icon name={masked ? 'Eye' : 'EyeOff'} size={13} /></button>}<button className="icon-btn sm" aria-label={'Copy ' + f.label} onClick={() => copy(f.value)}><Icon name="Copy" size={13} /></button></div></div>; })}</div></>}
       {item.notes && <><div className="rp-h">Notes</div><div style={{ fontSize: 13.5, whiteSpace: 'pre-wrap', userSelect: 'text' }}>{item.notes}</div></>}
       <div className="rp-h row">Attachments<div className="grow" /><button className="btn sm ghost" onClick={async () => { const r = await rpc('vault.addFiles', item.id); if (r) { onChange(); toast('Encrypted and added'); } }}><Icon name="Paperclip" size={13} />Add</button></div>
       {item.files.length ? item.files.map((f: any) => <div key={f.id} className="row" style={{ minHeight: 32, fontSize: 13 }}><Icon name={f.mime.startsWith('image/') ? 'Image' : f.mime === 'application/pdf' ? 'FileText' : 'File'} size={14} className="faint" /><span className="grow ellipsis">{f.name}</span><span className="faint tnum" style={{ fontSize: 11.5 }}>{Math.ceil(f.size / 1024)} KB</span>
@@ -132,6 +136,49 @@ function VaultEditor({ item, categories, onClose, onSaved }: any) {
     <div className="faint" style={{ fontSize: 12 }}>Add attachments after saving. All fields, notes and metadata are encrypted together.</div>
   </Modal>;
 }
+// Account logins are stored as encrypted Vault fields, not in a separate password store.
+function AccountEditor({ item, onClose, onSaved }: { item: any; onClose: () => void; onSaved: (item: any) => void }) {
+  const value = (label: string) => item.fields?.find((f: any) => f.label === label)?.value ?? '';
+  const [title, setTitleValue] = useState(item.title ?? '');
+  const [website, setWebsite] = useState(value('Website'));
+  const [username, setUsername] = useState(value('Username / email'));
+  const [password, setPassword] = useState(value('Password'));
+  const [recovery, setRecovery] = useState(value('Recovery codes'));
+  const [notes, setNotes] = useState(item.notes ?? '');
+  const [reveal, setReveal] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const generate = () => {
+    // 64 symbols; 6 unbiased random bits per character.
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    setPassword(Array.from(crypto.getRandomValues(new Uint8Array(24)), n => alphabet[n & 63]).join(''));
+    setReveal(false);
+  };
+  const save = async () => {
+    if (!title.trim() || !password) return;
+    setBusy(true);
+    const fields = [
+      { label: 'Website', value: website.trim(), secret: false },
+      { label: 'Username / email', value: username, secret: false },
+      { label: 'Password', value: password, secret: true },
+      { label: 'Recovery codes', value: recovery, secret: true },
+    ];
+    const labels = new Set(fields.map(f => f.label));
+    try {
+      const result = await vaultApi.save({ ...item, category: ACCOUNT_PASSWORDS, title: title.trim(), fields: [...fields.filter(f => f.value), ...(item.fields ?? []).filter((f: any) => !labels.has(f.label))], notes });
+      onSaved(result);
+    } catch (e) { toastError(e); } finally { setBusy(false); }
+  };
+  return <Modal title={item.id ? 'Edit account' : 'New account password'} sub="Stored locally in your encrypted Vault" onClose={onClose} width={540} footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={busy || !title.trim() || !password} onClick={save}><Icon name="Lock" size={14} />{busy ? 'Saving…' : 'Save encrypted'}</button></>}>
+    <div className="field"><label htmlFor="account-title">Account name</label><input id="account-title" className="input" autoFocus value={title} onChange={e => setTitleValue(e.target.value)} placeholder="Gmail, Instagram, Facebook…" autoComplete="off" /></div>
+    <div className="field"><label htmlFor="account-site">Website (optional)</label><input id="account-site" className="input" value={website} onChange={e => setWebsite(e.target.value)} placeholder="https://example.com" autoComplete="off" spellCheck={false} /></div>
+    <div className="field"><label htmlFor="account-user">Username or email</label><input id="account-user" className="input" value={username} onChange={e => setUsername(e.target.value)} placeholder="you@example.com" autoComplete="off" spellCheck={false} /></div>
+    <div className="field"><label htmlFor="account-password">Password</label><div className="row" style={{gap: 6}}><input id="account-password" className="input grow mono" type={reveal ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" spellCheck={false} /><button className="icon-btn" type="button" aria-label={reveal ? 'Hide password' : 'Reveal password'} onClick={() => setReveal(!reveal)}><Icon name={reveal ? 'EyeOff' : 'Eye'} size={15} /></button><button className="btn" type="button" onClick={generate} title="Generate a random 24-character password">Generate</button></div></div>
+    <div className="field"><label htmlFor="account-recovery">Recovery codes (optional)</label><input id="account-recovery" className="input mono" type="password" value={recovery} onChange={e => setRecovery(e.target.value)} autoComplete="off" spellCheck={false} /></div>
+    <div className="field"><label htmlFor="account-notes">Private notes</label><textarea id="account-notes" className="textarea" rows={3} value={notes} onChange={e => setNotes(e.target.value)} /></div>
+    <div className="faint" style={{fontSize: 12}}><Icon name="Lock" size={12} /> Passwords and recovery codes are masked and encrypted with your Vault.</div>
+  </Modal>;
+}
+
 function ChangePassword({ onClose }: { onClose: () => void }) {
   const [a, setA] = useState(''); const [b, setB] = useState(''); const [c, setC] = useState('');
   return <Modal title="Change master password" onClose={onClose} width={420} footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!a || b.length < 8 || b !== c} onClick={async () => { try { if (await rpc('vault.changePassword', a, b)) { toast('Master password changed'); onClose(); } else toast('Current password is not correct.', undefined, 'error'); } catch (e) { toastError(e); } }}>Change password</button></>}>

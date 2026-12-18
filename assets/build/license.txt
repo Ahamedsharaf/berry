@@ -1,4 +1,4 @@
-Berry 1.0.1 — End User License Agreement
+Berry 1.0.2 — End User License Agreement
 Copyright (c) 2026 Orsen Labs. All rights reserved.
 
 1. Licence. Orsen Labs grants you a personal, non-exclusive, non-transferable licence to install and use Berry on computers you own or control.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'; import * as fs from 'node:fs'; import * as path from 'node:path';
-import { Vault } from '../src/core/vault'; import { seal, open, generateRecoveryKey } from '../src/core/crypto'; import { tmpdir, makeWs } from './helpers'; import * as crypto from 'node:crypto';
+import { Vault, ACCOUNT_PASSWORDS, VAULT_CATEGORIES } from '../src/core/vault'; import { seal, open, generateRecoveryKey } from '../src/core/crypto'; import { tmpdir, makeWs } from './helpers'; import * as crypto from 'node:crypto';
 const FAST = { N: 2 ** 14, r: 8, p: 1 };
 async function mk() { const dir = tmpdir('vault'); const v = new Vault(dir); v.kdfParams = FAST; await v.init(path.join(dir, 'vault.sqlite')); return { v, dir }; }
 describe('vault', () => {
@@ -29,6 +29,25 @@ describe('vault', () => {
   it('vault content never reaches the workspace search index', async () => {
     const { v } = await mk(); const { ws } = await makeWs(); v.setup('isolation test pw'); v.save({ title: 'Insurance policy ZEBRA' });
     ws.rebuildIndex(); expect(ws.search('ZEBRA').length).toBe(0); expect(v.search('zebra').length).toBe(1); v.lock(); expect(() => v.search('zebra')).toThrow();
+  });
+  it('account passwords are encrypted, masked, excluded from secret search and survive reopening', async () => {
+    const { v, dir } = await mk(); v.setup('account vault master');
+    expect(VAULT_CATEGORIES).toContain(ACCOUNT_PASSWORDS);
+    const item = v.save({ title: 'Gmail', category: ACCOUNT_PASSWORDS, fields: [
+      { label: 'Username / email', value: 'person@example.test' },
+      { label: 'Password', value: 'unique-account-secret-123!', secret: false },
+      { label: 'Recovery codes', value: 'recovery-secret-456' },
+    ] });
+    expect(item.fields.slice(1).every(f => f.secret)).toBe(true);
+    expect(v.search('person@example.test')).toHaveLength(1);
+    expect(v.search('unique-account-secret-123!')).toHaveLength(0);
+    expect(v.search('recovery-secret-456')).toHaveLength(0);
+    v.flush(); v.close();
+    const raw = fs.readFileSync(path.join(dir, 'vault.sqlite')).toString('latin1');
+    expect(raw).not.toContain('unique-account-secret-123!'); expect(raw).not.toContain('person@example.test');
+    const reopened = new Vault(dir); reopened.kdfParams = FAST; await reopened.init(path.join(dir, 'vault.sqlite'));
+    expect(() => reopened.list()).toThrow('locked'); expect(reopened.unlock('account vault master')).toBe(true);
+    expect(reopened.get(item.id)?.fields[1].value).toBe('unique-account-secret-123!'); reopened.close();
   });
   it('versions, expiring soon and delete removes encrypted blobs', async () => {
     const { v, dir } = await mk(); v.setup('versions pw 123'); const it = v.save({ title: 'License v1', expires_at: Date.now() + 10 * 864e5 }); v.save({ ...it, title: 'License v2' });
