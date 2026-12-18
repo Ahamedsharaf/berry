@@ -67,8 +67,8 @@ See the [security design and limitations](release/Orsen-Folio-Security.md) and [
 ### Install and run
 
 ```bash
-git clone https://github.com/Ahamedsharaf/orsen-folio.git
-cd orsen-folio
+git clone https://github.com/Ahamedsharaf/berry.git
+cd berry
 npm ci
 npm test
 npm run build
