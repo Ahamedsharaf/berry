@@ -6,7 +6,7 @@ Thank you for helping improve Berry. Bug reports, thoughtful suggestions and doc
 
 - Search [existing issues](../../issues) to see if your idea or problem has already been reported.
 - For substantial changes, open an issue first to discuss the approach.
-- Berry's source is currently **all rights reserved**. Public visibility does not by itself grant a license to use, modify or redistribute the code. Contact the maintainers if you need permission.
+- Berry's source is available under the [MIT License](LICENSE). Third-party components have their own licenses.
 
 ## Report a problem
 

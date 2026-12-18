@@ -121,4 +121,4 @@ For sensitive security issues, please contact Orsen Labs through [orsenlabs.com]
 
 ## License
 
-© 2026 Orsen Labs. All rights reserved. Berry's installer terms are in [assets/build/license.txt](assets/build/license.txt). Third-party components remain subject to their own licenses; see [third-party notices](release/THIRD-PARTY-NOTICES.txt).
+Berry's source code is available under the [MIT License](LICENSE). Third-party components are subject to their own licenses; see [third-party notices](release/THIRD-PARTY-NOTICES.txt). Earlier releases may include their original installer terms.

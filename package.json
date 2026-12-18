@@ -7,7 +7,7 @@
     "name": "Orsen Labs",
     "email": "hello@orsenlabs.local"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "main": "dist-electron/main.cjs",
   "scripts": {

@@ -1,14 +1,21 @@
-Berry 1.0.2 — End User License Agreement
-Copyright (c) 2026 Orsen Labs. All rights reserved.
+MIT License
 
-1. Licence. Orsen Labs grants you a personal, non-exclusive, non-transferable licence to install and use Berry on computers you own or control.
+Copyright (c) 2026 Orsen Labs
 
-2. Your data. Berry stores your workspace on your own computer. Orsen Labs does not collect, receive or have access to your notes, files, vault items, recordings or backups. Optional AI features only send content to a provider you configure yourself, and only when you start an AI action.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-3. Security. The Secure Vault encrypts items with AES-256-GCM using a key derived from your master password (scrypt). If you lose both your master password and your recovery key, vault contents cannot be recovered by anyone, including Orsen Labs.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-4. Backups. You are responsible for keeping backups of your data. Berry provides automatic and manual backup tools to help you do so.
-
-5. No warranty. The software is provided "as is", without warranty of any kind, express or implied. To the maximum extent permitted by law, Orsen Labs is not liable for any loss of data, profits or other damages arising from the use of the software.
-
-6. Third-party components. Berry includes open-source components distributed under their own licences, listed in THIRD-PARTY-NOTICES.txt.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
