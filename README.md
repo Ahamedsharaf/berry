@@ -23,6 +23,14 @@
 
 Berry was previously called **Orsen Folio**. Some filenames, technical identifiers and historical documentation retain the former name for compatibility. The application is designed for Windows 10 and 11 on 64-bit PCs.
 
+## At a glance
+
+| Platform | Storage | Source |
+| --- | --- | --- |
+| Windows 10/11 (x64) | Local-first; the encrypted vault is separate from the general workspace | Electron application with an MIT license |
+
+Start with [the Berry site](https://berry.ahamedsaraf18.workers.dev/) to see the product, or jump to [Build from source](#build-from-source) for development. Existing releases may still use the Orsen Folio name.
+
 ## Explore Berry
 
 | Space | What you can do |
