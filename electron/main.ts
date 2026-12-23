@@ -4,10 +4,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { FolioDB, atomicWrite } from '../src/core/db';
-import { Workspace } from '../src/core/services';
+import { Workspace, mimeOf } from '../src/core/services';
 import { Vault, VAULT_CATEGORIES } from '../src/core/vault';
 import { SettingsStore } from '../src/core/settings';
-import { createBackup, listBackups, verifyBackup, previewBackup, restoreBackup } from '../src/core/backup';
+import { createBackup, listBackups, verifyBackup, previewBackup, restoreBackup, quarantineRestoredLinks } from '../src/core/backup';
 import { htmlToMarkdown, markdownToHtml, htmlDocument } from '../src/core/markdown';
 import { complete, PROVIDERS, ProviderId } from '../src/core/ai';
 import { passwordStrength, randomId } from '../src/core/crypto';
@@ -160,14 +160,14 @@ const handlers: Record<string, (...a: any[]) => any> = {
   'backup.verify': (file: string, pass?: string) => verifyBackup(file, pass || backupPassphrase || undefined),
   'backup.preview': (file: string, pass?: string) => previewBackup(file, pass || backupPassphrase || undefined),
   'backup.pickFile': async () => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: 'Berry backup', extensions: ['ofbackup'] }] }); return r.canceled ? null : r.filePaths[0]; },
-  'backup.restore': async (file: string, name: string, pass?: string) => { const id = randomId(); const dir = path.join(USER_DATA, 'workspaces', id); restoreBackup(file, dir, pass || undefined); const e = { id, name: name || 'Restored workspace', dir, lastOpened: Date.now() }; const reg = readReg(); reg.list.push(e); writeReg(reg); return e; },
+  'backup.restore': async (file: string, name: string, pass?: string) => { const id = randomId(); const dir = path.join(USER_DATA, 'workspaces', id); restoreBackup(file, dir, pass || undefined); await quarantineRestoredLinks(dir); const e = { id, name: name || 'Restored workspace', dir, lastOpened: Date.now() }; const reg = readReg(); reg.list.push(e); writeReg(reg); return e; },
   'backup.reveal': (file: string) => shell.showItemInFolder(file),
   'files.pick': async (mode: 'import' | 'link') => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile', 'multiSelections'] }); if (r.canceled) return []; return r.filePaths.map((f) => W().addFile(f, mode)); },
   'files.addPaths': (paths: string[], mode: 'import' | 'link') => paths.map((f) => W().addFile(f, mode)),
   'files.addData': (name: string, b64: string, pageId?: string) => W().addFileData(name, Buffer.from(b64, 'base64'), { page_id: pageId }),
-  'files.reveal': (id: string) => { const f = W().getFile(id); if (f) shell.showItemInFolder(W().filePath(f)); },
-  'files.open': (id: string) => { const f = W().getFile(id); if (f) return shell.openPath(W().filePath(f)); },
-  'files.exportOriginal': async (id: string) => { const f = W().getFile(id); if (!f) return null; const p = await saveDialog(f.name, []); if (!p) return null; fs.copyFileSync(W().filePath(f), p); return p; },
+  'files.reveal': (id: string) => { const f = W().getFile(id); const p = W().filePath(f); if (p) shell.showItemInFolder(p); },
+  'files.open': (id: string) => { const f = W().getFile(id); const p = W().filePath(f); if (p) return shell.openPath(p); },
+  'files.exportOriginal': async (id: string) => { const f = W().getFile(id); const src = W().filePath(f); if (!f || !src) return null; const p = await saveDialog(f.name, []); if (!p) return null; fs.copyFileSync(src, p); return p; },
   'files.relink': async (id: string) => { const r = await dialog.showOpenDialog(win!, { properties: ['openFile'] }); if (r.canceled) return null; W().db.run('UPDATE files SET path=? WHERE id=?', [r.filePaths[0], id]); return W().getFile(id); },
   'meetings.saveRecording': (meetingId: string, b64: string, mime: string, durationMs: number, marks: any[]) => W().addRecording(meetingId, Buffer.from(b64, 'base64'), mime, durationMs, marks),
   'meetings.saveRecoveryChunk': (meetingId: string, b64: string, reset: boolean) => { const p = path.join(W().dir, 'audio', 'recovery-' + meetingId + '.part'); if (reset) fs.writeFileSync(p, Buffer.alloc(0)); fs.appendFileSync(p, Buffer.from(b64, 'base64')); return true; },
@@ -203,6 +203,17 @@ for (const m of WS_METHODS) handlers['ws.' + m] = (...a: any[]) => (W() as any)[
 for (const m of VAULT_METHODS) handlers['vault.' + m] = (...a: any[]) => (V() as any)[m](...a);
 
 function mimeLookup(f: string) { return ({ '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.pdf': 'application/pdf', '.webp': 'image/webp', '.gif': 'image/gif', '.txt': 'text/plain' } as Record<string, string>)[path.extname(f).toLowerCase()] ?? 'application/octet-stream'; }
+function folioResponseHeaders(res: Response, file: string, req: Request) {
+  const h = new Headers(res.headers); const mime = mimeOf(file);
+  const passive = mime === 'application/pdf' || mime.startsWith('image/') || mime.startsWith('audio/') || mime.startsWith('video/');
+  h.set('Content-Type', mime); h.set('X-Content-Type-Options', 'nosniff'); h.set('Content-Disposition', passive ? 'inline' : 'attachment');
+  h.set('Content-Security-Policy', "sandbox; default-src 'none'; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+  h.delete('Access-Control-Allow-Origin'); h.delete('Access-Control-Allow-Credentials');
+  const origin = req.headers.get('Origin'); const devOrigin = process.env.VITE_DEV_SERVER_URL ? new URL(process.env.VITE_DEV_SERVER_URL).origin : null;
+  const trustedRenderer = devOrigin ? origin === devOrigin : origin === 'null' || origin === 'file://';
+  if (mime.startsWith('image/') && req.headers.get('Sec-Fetch-Dest') === 'image' && origin && trustedRenderer) { h.set('Access-Control-Allow-Origin', origin); h.set('Vary', 'Origin'); }
+  return h;
+}
 
 ipcMain.on('test-hooks', (e) => { e.returnValue = process.env.ORSEN_TEST_HOOKS === '1'; });
 ipcMain.handle('rpc', async (_e, method: string, args: any[]) => {
@@ -259,9 +270,9 @@ if (!app.requestSingleInstanceLock()) { app.quit(); } else {
       if (!ws) return new Response('Not found', { status: 404 });
       let p: string | null = null;
       if (u.hostname === 'file') { const f = ws.getFile(id); if (f) p = ws.filePath(f); }
-      else if (u.hostname === 'audio') { const r = ws.db.get('SELECT file FROM recordings WHERE id=?', [id]); if (r) p = path.join(ws.dir, r.file); }
-      if (!p || !fs.existsSync(p)) return new Response('Not found', { status: 404 });
-      const res = await net.fetch(pathToFileURL(p).toString(), { headers: req.headers }); const h = new Headers(res.headers); h.set('Access-Control-Allow-Origin', '*'); return new Response(res.body, { status: res.status, headers: h });
+      else if (u.hostname === 'audio') { const r = ws.db.get('SELECT file FROM recordings WHERE id=?', [id]); if (r) p = ws.workspacePath(r.file); }
+      if (!p || !fs.existsSync(p) || !fs.statSync(p).isFile()) return new Response('Not found', { status: 404 });
+      const res = await net.fetch(pathToFileURL(p).toString(), { headers: req.headers }); return new Response(res.body, { status: res.status, headers: folioResponseHeaders(res, p, req) });
     });
     session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === 'media' || perm === 'clipboard-sanitized-write' || perm === 'notifications'));
     session.defaultSession.setDisplayMediaRequestHandler((_req, cb) => { cb({ audio: process.platform === 'win32' ? 'loopback' : undefined } as any); }, { useSystemPicker: false });

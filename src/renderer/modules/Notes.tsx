@@ -6,6 +6,7 @@ import { ago, fmtDate, fmtTime, mod } from '../format';
 import { FolioEditor, EditorHandle } from '../editor/Editor';
 import { IconPicker } from '../shell/IconPicker';
 import { createAndOpen } from '../actions';
+import { sanitizePreviewHtml } from '../sanitize';
 
 export function NotesList() {
   const [sort, setSort] = useState<'updated' | 'created' | 'title'>(() => (localStorage.getItem('notes.sort') as any) || 'updated'); const [q, setQ] = useState('');
@@ -92,8 +93,7 @@ function VersionHistory({ id, onClose, onRestore }: { id: string; onClose: () =>
         {!list?.length && <div className="faint" style={{ fontSize: 13 }}>No earlier versions yet. A version is saved when you keep editing after a pause of a few minutes.</div>}
         {(list ?? []).map((x: any) => <button key={x.id} className={'list-row' + (sel === x.id ? ' sel' : '')} onClick={() => setSel(x.id)}><span className="col"><span className="tnum">{fmtDate(x.created_at, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span className="faint tnum" style={{ fontSize: 12 }}>{fmtTime(x.created_at)}</span></span></button>)}
       </div>
-      <div className="grow card" style={{ padding: '16px 24px', overflow: 'auto', maxHeight: '52vh' }}>{v ? <div className="doc-preview"><h1 style={{ fontSize: 24 }}>{v.title || 'Untitled'}</h1><div dangerouslySetInnerHTML={{ __html: sanitize(v.content) }} /></div> : <div className="faint" style={{ fontSize: 13 }}>Select a version to preview it.</div>}</div>
+      <div className="grow card" style={{ padding: '16px 24px', overflow: 'auto', maxHeight: '52vh' }}>{v ? <div className="doc-preview"><h1 style={{ fontSize: 24 }}>{v.title || 'Untitled'}</h1><div dangerouslySetInnerHTML={{ __html: sanitizePreviewHtml(v.content) }} /></div> : <div className="faint" style={{ fontSize: 13 }}>Select a version to preview it.</div>}</div>
     </div>
   </Modal>;
 }
-export function sanitize(html: string) { const d = new DOMParser().parseFromString(html, 'text/html'); d.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach((n) => n.remove()); d.querySelectorAll('*').forEach((el) => { for (const a of [...el.attributes]) if (a.name.startsWith('on') || (a.name === 'href' && /^\s*javascript:/i.test(a.value)) || (a.name === 'src' && /^\s*javascript:/i.test(a.value))) el.removeAttribute(a.name); }); return d.body.innerHTML; }

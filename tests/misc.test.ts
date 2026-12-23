@@ -36,5 +36,13 @@ describe('files', () => {
     ws.addFile(a, 'import'); const r = ws.addFile(b, 'link'); expect(r.duplicates.length).toBe(1); expect(ws.duplicateFiles().length).toBe(1);
     fs.rmSync(b); expect(ws.brokenLinks().map((f: any) => f.name)).toEqual(['b.pdf']); expect(ws.storageBreakdown().byType.PDF).toBe(8);
   });
+  it('derives preview MIME and contains workspace paths', async () => {
+    const { ws, db, dir } = await makeWs(); const external = path.join(tmpdir(), 'frame.html'); fs.writeFileSync(external, '<script>attack()</script>');
+    const linked = ws.addFile(external, 'link').file; db.run("UPDATE files SET mime='application/pdf' WHERE id=?", [linked.id]);
+    expect(ws.getFile(linked.id).mime).toBe('application/octet-stream'); expect(ws.filePath(ws.getFile(linked.id))).toBe(path.normalize(external));
+    expect(ws.filePath({ mode: 'import', path: '../secret.txt' })).toBeNull(); expect(ws.filePath({ mode: 'link', path: 'relative.txt' })).toBeNull();
+    expect(ws.workspacePath('audio/recording.webm')).toBe(path.join(dir, 'audio', 'recording.webm'));
+    const pdf = path.join(tmpdir(), 'document.pdf'); fs.writeFileSync(pdf, 'pdf'); expect(ws.addFile(pdf, 'import').file.mime).toBe('application/pdf');
+  });
 });
 describe('password strength', () => { it('scores', () => { expect(passwordStrength('abc').score).toBe(0); expect(passwordStrength('Correct-Horse-Battery-9').score).toBeGreaterThanOrEqual(3); }); });
