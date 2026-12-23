@@ -3,6 +3,7 @@ import { useAsync, go, bump, toast, toastError, setTitle } from '../store';
 import { ws } from '../api';
 import { Icon, PageIcon, Empty, Modal, Seg, confirmDialog, MenuButton } from '../ui';
 import { createAndOpen } from '../actions';
+import { sanitizePreviewHtml } from '../sanitize';
 
 const CATS = ['All', 'Personal', 'Education', 'Business', 'Technology', 'My templates'];
 export function Templates() {
@@ -27,6 +28,6 @@ export function Templates() {
 function TemplatePreview({ t, onClose, onUse }: any) {
   const [full] = useAsync(() => ws.getTemplate(t.id), [t.id]);
   return <Modal title={t.name} sub={t.category + (t.builtin ? ' · Built-in' : ' · Custom')} onClose={onClose} width={720} footer={<><button className="btn" onClick={onClose}>Close</button><button className="btn primary" onClick={onUse}>Use template</button></>}>
-    <div className="tpl-preview doc-body ProseMirror" dangerouslySetInnerHTML={{ __html: (full?.content ?? '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/ on\w+="[^"]*"/gi, '') }} />
+    <div className="tpl-preview doc-body ProseMirror" dangerouslySetInnerHTML={{ __html: sanitizePreviewHtml(full?.content ?? '') }} />
   </Modal>;
 }

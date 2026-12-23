@@ -116,3 +116,13 @@ export function restoreBackup(file: string, targetDir: string, passphrase?: stri
   }
   return { targetDir, manifest: JSON.parse(Buffer.from(entries['manifest.json']).toString()) as BackupManifest };
 }
+
+/** A restored backup cannot carry authorization to read files outside its new workspace. */
+export async function quarantineRestoredLinks(targetDir: string) {
+  const dbFile = path.join(targetDir, 'folio.sqlite'); const db = await FolioDB.open(dbFile);
+  try {
+    const changed = db.run("UPDATE files SET path='' WHERE mode='link' AND path<>''");
+    db.save();
+    return changed;
+  } finally { try { db.close(); } finally { fs.rmSync(dbFile + '.prev', { force: true }); } }
+}

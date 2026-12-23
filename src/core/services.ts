@@ -425,16 +425,29 @@ export class Workspace {
     this.db.run('INSERT INTO files(id,name,mode,path,mime,size,sha256,tags,page_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', [id, name, 'import', rel, mimeOf(name), data.length, sha256(data), '[]', meta.page_id ?? null, t, t]);
     this.index('file', id, name, ''); return this.getFile(id);
   }
-  getFile(id: string) { return this.db.get('SELECT * FROM files WHERE id=?', [id]) ?? null; }
-  filePath(f: any) { return f.mode === 'import' ? path.join(this.dir, f.path) : f.path; }
+  private fileRecord(f: any) { return f ? { ...f, mime: mimeOf(f.path) } : null; }
+  getFile(id: string) { return this.fileRecord(this.db.get('SELECT * FROM files WHERE id=?', [id])); }
+  workspacePath(storedPath: unknown): string | null {
+    if (typeof storedPath !== 'string' || !storedPath || path.isAbsolute(storedPath)) return null;
+    const root = path.resolve(this.dir); const candidate = path.resolve(root, storedPath);
+    const inside = (base: string, target: string) => { const rel = path.relative(base, target); return rel === '' || (!path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep)); };
+    if (!inside(root, candidate)) return null;
+    if (!fs.existsSync(candidate)) return candidate;
+    try { const realRoot = fs.realpathSync(root); const realCandidate = fs.realpathSync(candidate); return inside(realRoot, realCandidate) ? realCandidate : null; } catch { return null; }
+  }
+  filePath(f: any): string | null {
+    if (!f || typeof f.path !== 'string') return null;
+    if (f.mode === 'import') return this.workspacePath(f.path);
+    return f.mode === 'link' && path.isAbsolute(f.path) ? path.normalize(f.path) : null;
+  }
   listFiles(opts: { collection?: string; q?: string } = {}) {
-    if (opts.q) { const ids = this.search(opts.q, { kinds: ['file'], limit: 500 }).map((r) => r.id); if (!ids.length) return []; return this.db.all('SELECT * FROM files WHERE deleted_at IS NULL AND id IN (' + ids.map(() => '?').join(',') + ')', ids); }
-    return this.db.all('SELECT * FROM files WHERE deleted_at IS NULL' + (opts.collection ? ' AND collection=?' : '') + ' ORDER BY created_at DESC', opts.collection ? [opts.collection] : []);
+    if (opts.q) { const ids = this.search(opts.q, { kinds: ['file'], limit: 500 }).map((r) => r.id); if (!ids.length) return []; return this.db.all('SELECT * FROM files WHERE deleted_at IS NULL AND id IN (' + ids.map(() => '?').join(',') + ')', ids).map((f) => this.fileRecord(f)); }
+    return this.db.all('SELECT * FROM files WHERE deleted_at IS NULL' + (opts.collection ? ' AND collection=?' : '') + ' ORDER BY created_at DESC', opts.collection ? [opts.collection] : []).map((f) => this.fileRecord(f));
   }
   updateFile(id: string, patch: { name?: string; tags?: string[]; collection?: string | null }) { const f: any = this.getFile(id)!; const n = { ...f, ...patch }; this.db.run('UPDATE files SET name=?, tags=?, collection=?, updated_at=? WHERE id=?', [n.name, Array.isArray(n.tags) ? JSON.stringify(n.tags) : n.tags, n.collection, now(), id]); this.index('file', id, n.name, J(typeof n.tags === 'string' ? n.tags : JSON.stringify(n.tags), []).join(' ')); return this.getFile(id); }
   trashFile(id: string) { this.db.run('UPDATE files SET deleted_at=? WHERE id=?', [now(), id]); this.unindex(id); }
   duplicateFiles() { return this.db.all('SELECT sha256, group_concat(id) AS ids, group_concat(name, \' | \') AS names, count(*) AS n, max(size) AS size FROM files WHERE deleted_at IS NULL AND sha256 IS NOT NULL GROUP BY sha256 HAVING n > 1'); }
-  brokenLinks() { return this.db.all("SELECT * FROM files WHERE deleted_at IS NULL").filter((f) => !fs.existsSync(this.filePath(f))); }
+  brokenLinks() { return this.db.all("SELECT * FROM files WHERE deleted_at IS NULL").filter((f) => { const p = this.filePath(f); return !p || !fs.existsSync(p); }); }
   storageBreakdown() {
     const rows = this.db.all("SELECT mode, mime, size FROM files WHERE deleted_at IS NULL");
     const by: Record<string, number> = {}; let imported = 0, linked = 0;
